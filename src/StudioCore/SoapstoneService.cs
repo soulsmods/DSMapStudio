@@ -1,5 +1,4 @@
-﻿using Andre.Formats;
-using Grpc.Core;
+﻿using Grpc.Core;
 using SoapstoneLib;
 using SoapstoneLib.Proto;
 using SoulsFormats;
@@ -137,7 +136,7 @@ public class SoapstoneService : SoapstoneServiceV1
         return null;
     }
 
-    private static object AccessParamProperty(string paramName, Param.Row row, string key)
+    private static object AccessParamProperty(string paramName, PARAM.Row row, string key)
     {
         switch (key)
         {
@@ -151,7 +150,7 @@ public class SoapstoneService : SoapstoneServiceV1
 
         // This should be safe to do even if key does not exist as a valid column name.
         // For more optimization, could precalculate a Column for a given param lookup.
-        if (row[key] is Param.Cell cell)
+        if (row[key] is PARAM.Cell cell)
         {
             return cell.Value;
         }
@@ -274,12 +273,12 @@ public class SoapstoneService : SoapstoneServiceV1
         }
 
         if (resource.Type == EditorResourceType.Param
-            && ParamBank.PrimaryBank?.Params is IReadOnlyDictionary<string, Param> paramDict)
+            && ParamBank.PrimaryBank?.Params is IReadOnlyDictionary<string, PARAM> paramDict)
         {
             foreach (SoulsKey getKey in keys)
             {
                 if (getKey.File is not SoulsKey.GameParamKey fileKey
-                    || paramDict.TryGetValue(fileKey.Param, out Param param))
+                    || paramDict.TryGetValue(fileKey.Param, out PARAM param))
                 {
                     continue;
                 }
@@ -293,7 +292,7 @@ public class SoapstoneService : SoapstoneServiceV1
                 else if (getKey is SoulsKey.GameParamRowKey gameParamRowKey)
                 {
                     // This ignores DataIndex for now
-                    Param.Row row = param[gameParamRowKey.ID];
+                    PARAM.Row row = param[gameParamRowKey.ID];
                     if (row != null)
                     {
                         SoulsObject obj = new(gameParamRowKey);
@@ -412,8 +411,8 @@ public class SoapstoneService : SoapstoneServiceV1
         if (resource.Type == EditorResourceType.Param)
         {
             Predicate<object> fileFilter = search.GetKeyFilter("Param");
-            foreach (KeyValuePair<string, Param> entry in ParamBank.PrimaryBank?.Params ??
-                                                          new Dictionary<string, Param>())
+            foreach (KeyValuePair<string, PARAM> entry in ParamBank.PrimaryBank?.Params ??
+                                                          new Dictionary<string, PARAM>())
             {
                 if (!fileFilter(entry.Key))
                 {
@@ -434,7 +433,7 @@ public class SoapstoneService : SoapstoneServiceV1
 
                 if (resultType.Matches(typeof(SoulsKey.GameParamRowKey)))
                 {
-                    foreach (Param.Row row in entry.Value.Rows)
+                    foreach (PARAM.Row row in entry.Value.Rows)
                     {
                         if (search.IsMatch(key => AccessParamProperty(entry.Key, row, key)))
                         {

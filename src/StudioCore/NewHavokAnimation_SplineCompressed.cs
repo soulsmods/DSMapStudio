@@ -1,4 +1,5 @@
-﻿using SoulsFormats;
+﻿using HKX2;
+using SoulsFormats;
 using StudioCore.Havok;
 using System;
 using System.Collections.Generic;

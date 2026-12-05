@@ -1,5 +1,4 @@
 #nullable enable
-using Andre.Formats;
 using SoulsFormats;
 using StudioCore.Editor;
 using System;
@@ -9,7 +8,7 @@ namespace StudioCore.ParamEditor;
 
 public class ParamIO
 {
-    public static string GenerateColumnLabels(Param param, char separator)
+    public static string GenerateColumnLabels(PARAM param, char separator)
     {
         var str = "";
         str += $@"ID{separator}Name{separator}";
@@ -21,16 +20,16 @@ public class ParamIO
         return str + "\n";
     }
 
-    public static string GenerateCSV(IReadOnlyList<Param.Row> rows, Param param, char separator)
+    public static string GenerateCSV(IReadOnlyList<PARAM.Row> rows, PARAM param, char separator)
     {
         var gen = "";
         gen += GenerateColumnLabels(param, separator);
 
-        foreach (Param.Row row in rows)
+        foreach (PARAM.Row row in rows)
         {
             var name = row.Name == null ? "null" : row.Name.Replace(separator, '-');
             var rowgen = $@"{row.ID}{separator}{name}";
-            foreach (Param.Column cell in row.Columns)
+            foreach (PARAM.Column cell in row.Columns)
             {
                 rowgen += $@"{separator}{row[cell].Value.ToParamEditorString()}";
             }
@@ -41,10 +40,10 @@ public class ParamIO
         return gen;
     }
 
-    public static string GenerateSingleCSV(IReadOnlyList<Param.Row> rows, Param param, string field, char separator)
+    public static string GenerateSingleCSV(IReadOnlyList<PARAM.Row> rows, PARAM param, string field, char separator)
     {
         var gen = $@"ID{separator}{field}" + "\n";
-        foreach (Param.Row row in rows)
+        foreach (PARAM.Row row in rows)
         {
             string rowgen;
             if (field.Equals("Name"))
@@ -54,7 +53,7 @@ public class ParamIO
             }
             else
             {
-                rowgen = $@"{row.ID}{separator}{row[field].Value.Value.ToParamEditorString()}";
+                rowgen = $@"{row.ID}{separator}{row[field].Value.ToParamEditorString()}";
             }
 
             gen += rowgen + "\n";
@@ -70,7 +69,7 @@ public class ParamIO
             try
             {
 #endif
-        Param p = bank.Params[param];
+        PARAM p = bank.Params[param];
         if (p == null)
         {
             return ("No Param selected", null);
@@ -86,7 +85,7 @@ public class ParamIO
         var changeCount = 0;
         var addedCount = 0;
         List<EditorAction> actions = new();
-        List<Param.Row> addedParams = new();
+        List<PARAM.Row> addedParams = new();
         foreach (var csvLine in csvLines)
         {
             if (csvLine.Trim().Equals(""))
@@ -102,10 +101,10 @@ public class ParamIO
 
             var id = int.Parse(csvs[0]);
             var name = csvs[1];
-            Param.Row? row = p[id];
+            PARAM.Row? row = p[id];
             if (row == null || replaceParams)
             {
-                row = new Param.Row(id, name, p);
+                row = new PARAM.Row(id, name, p);
                 addedParams.Add(row);
             }
 
@@ -115,7 +114,7 @@ public class ParamIO
             }
 
             var index = 2;
-            foreach (Param.Column col in row.Columns)
+            foreach (PARAM.Column col in row.Columns)
             {
                 var v = csvs[index];
                 index++;
@@ -168,7 +167,7 @@ public class ParamIO
         bool getVanillaRow = onlyAffectVanillaNames;
         try
         {
-            Param.Row? FindRow(Param p, int id, int idCount, out int iteration)
+            PARAM.Row? FindRow(PARAM p, int id, int idCount, out int iteration)
             {
                 iteration = 1;
                 for (var i = 0; i < p.Rows.Count; i++)
@@ -189,8 +188,8 @@ public class ParamIO
                 return null;
             }
 
-            Param p = bank.Params[param];
-            Param? p_vanilla = null;
+            PARAM p = bank.Params[param];
+            PARAM? p_vanilla = null;
             if (getVanillaRow)
             {
                 p_vanilla = ParamBank.VanillaBank.Params[param];
@@ -235,8 +234,8 @@ public class ParamIO
 
                 var value = csvs[1];
 
-                Param.Row? row = FindRow(p, id, idCount, out int idIteration);
-                Param.Row? row_vanilla = null;
+                PARAM.Row? row = FindRow(p, id, idCount, out int idIteration);
+                PARAM.Row? row_vanilla = null;
                 if (getVanillaRow)
                 {
                     row_vanilla = FindRow(p_vanilla, id, idCount, out int idIteration_Vanilla);
@@ -276,7 +275,7 @@ public class ParamIO
                 }
                 else
                 {
-                    Param.Column? col = p[field];
+                    PARAM.Column? col = p[field];
                     if (col == null)
                     {
                         return ($@"Could not locate field {field}", null);

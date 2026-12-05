@@ -1,17 +1,13 @@
-﻿using Andre.Formats;
-using Octokit;
+﻿using SoulsFormats;
 using StudioCore.Banks;
 using StudioCore.Banks.AliasBank;
 using StudioCore.Editors.AssetBrowser;
 using StudioCore.MsbEditor;
 using StudioCore.ParamEditor;
-using StudioCore.TextEditor;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using System.Text;
-using System.Threading.Tasks;
 using static Andre.Native.ImGuiBindings;
 
 namespace StudioCore.Interface;
@@ -217,18 +213,17 @@ public static class AliasUtils
             var param = ParamBank.PrimaryBank.GetParamFromName("NpcParam");
             if (param != null)
             {
-                Param.Row row = param[npcId];
+                PARAM.Row row = param[npcId];
 
                 if (row != null)
                 {
                     bool nameSucces = false;
 
                     // Try Name ID first
-                    Param.Cell? cq = row["nameId"];
+                    PARAM.Cell? cq = row["nameId"];
                     if (cq != null)
                     {
-                        Param.Cell c = cq.Value;
-                        var term = c.Value.ToParamEditorString();
+                        var term = cq.Value.ToParamEditorString();
                         var result = term;
 
                         if (Locator.ActiveProject.FMGBank.IsLoaded)
@@ -275,7 +270,7 @@ public static class AliasUtils
             var param = ParamBank.PrimaryBank.GetParamFromName("NpcParam");
             if (param != null)
             {
-                Param.Row row = param[npcId];
+                PARAM.Row row = param[npcId];
 
                 aliasName = $"{row.Name}";
             }
@@ -303,7 +298,7 @@ public static class AliasUtils
             var param = ParamBank.PrimaryBank.GetParamFromName(paramName);
             if (param != null)
             {
-                Param.Row row = param[itemlotId];
+                PARAM.Row row = param[itemlotId];
 
                 if (row != null)
                 {

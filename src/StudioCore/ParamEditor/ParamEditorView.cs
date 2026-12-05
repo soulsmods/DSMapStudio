@@ -1,4 +1,4 @@
-﻿using Andre.Formats;
+﻿using SoulsFormats;
 using static Andre.Native.ImGuiBindings;
 using StudioCore.Editor;
 using StudioCore.Platform;
@@ -8,7 +8,6 @@ using System.Linq;
 using System.Numerics;
 using System.Reflection;
 using Veldrid;
-using Octokit;
 
 namespace StudioCore.ParamEditor;
 
@@ -133,7 +132,7 @@ public class ParamEditorView
             foreach (var paramKey in pinnedParamKeyList)
             {
                 HashSet<int> primary = ParamBank.PrimaryBank.VanillaDiffCache.GetValueOrDefault(paramKey, null);
-                Param p = ParamBank.PrimaryBank.Params[paramKey];
+                PARAM p = ParamBank.PrimaryBank.Params[paramKey];
                 if (p != null)
                 {
                     ParamMetaData meta = ParamMetaData.Get(p.AppliedParamdef);
@@ -177,7 +176,7 @@ public class ParamEditorView
     {
         List<string> paramKeyList = UICache.GetCached(_paramEditor, _viewIndex, () =>
         {
-            List<(ParamBank, Param)> list =
+            List<(ParamBank, PARAM)> list =
                 ParamSearchEngine.pse.Search(true, _selection.currentParamSearchString, true, true);
             List<string> keyList = list.Where(param => param.Item1 == ParamBank.PrimaryBank)
                 .Select(param => ParamBank.PrimaryBank.GetKeyForParam(param.Item2)).ToList();
@@ -258,7 +257,7 @@ public class ParamEditorView
         foreach (var paramKey in paramKeyList)
         {
             HashSet<int> primary = ParamBank.PrimaryBank.VanillaDiffCache.GetValueOrDefault(paramKey, null);
-            Param p = ParamBank.PrimaryBank.Params[paramKey];
+            PARAM p = ParamBank.PrimaryBank.Params[paramKey];
             if (p != null)
             {
                 ParamMetaData meta = ParamMetaData.Get(p.AppliedParamdef);
@@ -416,18 +415,18 @@ public class ParamEditorView
 
             ParamView_RowList_Header(ref doFocus, isActiveView, ref scrollTo, activeParam);
 
-            Param para = ParamBank.PrimaryBank.Params[activeParam];
+            PARAM para = ParamBank.PrimaryBank.Params[activeParam];
             HashSet<int> vanillaDiffCache = ParamBank.PrimaryBank.GetVanillaDiffRows(activeParam);
             List<(HashSet<int>, HashSet<int>)> auxDiffCaches = ParamBank.AuxBanks.Select((bank, i) =>
                 (bank.Value.GetVanillaDiffRows(activeParam), bank.Value.GetPrimaryDiffRows(activeParam))).ToList();
 
-            Param.Column compareCol = _selection.GetCompareCol();
-            PropertyInfo compareColProp = typeof(Param.Cell).GetProperty("Value");
+            PARAM.Column compareCol = _selection.GetCompareCol();
+            PropertyInfo compareColProp = typeof(PARAM.Cell).GetProperty("Value");
 
             //ImGui.BeginChild("rows" + activeParam);
             if (EditorDecorations.ImGuiTableStdColumns("rowList", compareCol == null ? 1 : 2, false))
             {
-                List<Param.Row> pinnedRowList = _paramEditor._projectSettings.PinnedRows
+                List<PARAM.Row> pinnedRowList = _paramEditor._projectSettings.PinnedRows
                     .GetValueOrDefault(activeParam, new List<int>()).Select(id => para[id]).ToList();
 
                 ImGui.TableSetupColumn("rowCol", ImGuiTableColumnFlags.None, 1f);
@@ -458,7 +457,7 @@ public class ParamEditorView
                     var lastCol = false;
                     for (var i = 0; i < pinnedRowList.Count(); i++)
                     {
-                        Param.Row row = pinnedRowList[i];
+                        PARAM.Row row = pinnedRowList[i];
                         if (row == null)
                         {
                             continue;
@@ -495,7 +494,7 @@ public class ParamEditorView
                     _focusRows = false;
                 }
 
-                List<Param.Row> rows = UICache.GetCached(_paramEditor, (_viewIndex, activeParam),
+                List<PARAM.Row> rows = UICache.GetCached(_paramEditor, (_viewIndex, activeParam),
                     () => RowSearchEngine.rse.Search((ParamBank.PrimaryBank, para),
                         _selection.GetCurrentRowSearchString(), true, true));
 
@@ -506,11 +505,11 @@ public class ParamEditorView
                 var selectionCache = _selection.GetSelectionCache(rows, "regular");
                 for (var i = 0; i < rows.Count; i++)
                 {
-                    Param.Row currentRow = rows[i];
+                    PARAM.Row currentRow = rows[i];
                     if (enableGrouping)
                     {
-                        Param.Row prev = i - 1 > 0 ? rows[i - 1] : null;
-                        Param.Row next = i + 1 < rows.Count ? rows[i + 1] : null;
+                        PARAM.Row prev = i - 1 > 0 ? rows[i - 1] : null;
+                        PARAM.Row next = i + 1 < rows.Count ? rows[i + 1] : null;
                         if (prev != null && next != null && prev.ID + 1 != currentRow.ID &&
                             currentRow.ID + 1 == next.ID)
                         {
@@ -543,7 +542,7 @@ public class ParamEditorView
         }
     }
 
-    private void ParamView_FieldList(bool isActiveView, string activeParam, Param.Row activeRow)
+    private void ParamView_FieldList(bool isActiveView, string activeParam, PARAM.Row activeRow)
     {
         if (activeRow == null)
         {
@@ -554,7 +553,7 @@ public class ParamEditorView
         else
         {
             ImGui.BeginChild("columns" + activeParam);
-            Param vanillaParam = ParamBank.VanillaBank.Params?.GetValueOrDefault(activeParam);
+            PARAM vanillaParam = ParamBank.VanillaBank.Params?.GetValueOrDefault(activeParam);
             _propEditor.PropEditorParamRow(
                 ParamBank.PrimaryBank,
                 activeRow,
@@ -590,7 +589,7 @@ public class ParamEditorView
                 ParamView_RowList(doFocus, isActiveView, scrollTo, activeParam);
             }
 
-            Param.Row activeRow = _selection.GetActiveRow();
+            PARAM.Row activeRow = _selection.GetActiveRow();
             if (ImGui.TableNextColumn())
             {
                 ParamView_FieldList(isActiveView, activeParam, activeRow);
@@ -601,7 +600,7 @@ public class ParamEditorView
     }
 
     private void ParamView_RowList_Entry_Row(bool[] selectionCache, int selectionCacheIndex, string activeParam,
-        List<Param.Row> p, Param.Row r, HashSet<int> vanillaDiffCache,
+        List<PARAM.Row> p, PARAM.Row r, HashSet<int> vanillaDiffCache,
         List<(HashSet<int>, HashSet<int>)> auxDiffCaches, IParamDecorator decorator, ref float scrollTo,
         bool doFocus, bool isPinned)
     {
@@ -680,7 +679,7 @@ public class ParamEditorView
                 var end = p.IndexOf(r);
                 if (start != end && start != -1 && end != -1)
                 {
-                    foreach (Param.Row r2 in p.GetRange(start < end ? start : end, Math.Abs(end - start)))
+                    foreach (PARAM.Row r2 in p.GetRange(start < end ? start : end, Math.Abs(end - start)))
                     {
                         _selection.AddRowToSelection(r2);
                     }
@@ -805,9 +804,9 @@ public class ParamEditorView
     }
 
     private bool ParamView_RowList_Entry(bool[] selectionCache, int selectionCacheIndex, string activeParam,
-        List<Param.Row> p, Param.Row r, HashSet<int> vanillaDiffCache,
+        List<PARAM.Row> p, PARAM.Row r, HashSet<int> vanillaDiffCache,
         List<(HashSet<int>, HashSet<int>)> auxDiffCaches, IParamDecorator decorator, ref float scrollTo,
-        bool doFocus, bool isPinned, Param.Column compareCol, PropertyInfo compareColProp)
+        bool doFocus, bool isPinned, PARAM.Column compareCol, PropertyInfo compareColProp)
     {
         var scale = MapStudioNew.GetUIScale();
 
@@ -829,7 +828,7 @@ public class ParamEditorView
         {
             if (ImGui.TableNextColumn())
             {
-                Param.Cell c = r[compareCol];
+                PARAM.Cell c = r[compareCol];
                 object newval = null;
                 ImGui.PushID("compareCol_" + selectionCacheIndex);
                 ImGui.PushStyleVarVec2(ImGuiStyleVar.FramePadding, new Vector2(0, 0));

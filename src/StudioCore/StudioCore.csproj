@@ -2,7 +2,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net9.0-windows</TargetFramework>
     <LangVersion>12</LangVersion>
   </PropertyGroup>
 
@@ -425,7 +425,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="DotNext.IO" Version="4.15.0" />
+    <PackageReference Include="DotNext.IO" Version="5.26.3" />
     <PackageReference Include="Microsoft.Toolkit.HighPerformance" Version="7.1.2" />
     <PackageReference Include="NativeFileDialogSharp" Version="0.6.0-alpha" />
     <PackageReference Include="NativeLibraryLoader" Version="1.0.13" />
@@ -444,7 +444,7 @@
     <ProjectReference Include="..\SoapstoneLib\SoapstoneLib\SoapstoneLib.csproj" />
     <ProjectReference Include="..\Andre\Andre.Formats\Andre.Formats.csproj" />
     <ProjectReference Include="..\HKX2\HKX2\HKX2.csproj" />
-    <ProjectReference Include="..\Andre\SoulsFormats\SoulsFormats\SoulsFormats.csproj" />
+    <ProjectReference Include="..\Andre\SoulsFormatsNEXT\SoulsFormats\SoulsFormats.csproj" />
     <ProjectReference Include="..\Veldrid\Veldrid.RenderDoc\Veldrid.RenderDoc.csproj" />
     <ProjectReference Include="..\Veldrid\Veldrid.SDL2\Veldrid.SDL2.csproj" />
     <ProjectReference Include="..\Veldrid\Veldrid.SPIRV\Veldrid.SPIRV.csproj" />

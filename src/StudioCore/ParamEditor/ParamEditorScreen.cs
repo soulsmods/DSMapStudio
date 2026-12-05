@@ -1,5 +1,4 @@
-﻿using Andre.Formats;
-using static Andre.Native.ImGuiBindings;
+﻿using static Andre.Native.ImGuiBindings;
 using Microsoft.Extensions.Logging;
 using SoulsFormats;
 using StudioCore.Editor;
@@ -27,9 +26,9 @@ namespace StudioCore.ParamEditor;
 /// </summary>
 public interface IParamDecorator
 {
-    public void DecorateParam(Param.Row row);
+    public void DecorateParam(PARAM.Row row);
 
-    public void DecorateContextMenuItems(Param.Row row);
+    public void DecorateContextMenuItems(PARAM.Row row);
 
     public void ClearDecoratorCache();
 }
@@ -122,7 +121,7 @@ public class FMGItemParamDecorator : IParamDecorator
         _entryCache.Clear();
     }
 
-    public void DecorateParam(Param.Row row)
+    public void DecorateParam(PARAM.Row row)
     {
         PopulateDecorator();
         FMG.Entry entry = null;
@@ -137,7 +136,7 @@ public class FMGItemParamDecorator : IParamDecorator
         }
     }
 
-    public void DecorateContextMenuItems(Param.Row row)
+    public void DecorateContextMenuItems(PARAM.Row row)
     {
         PopulateDecorator();
         if (!_entryCache.ContainsKey(row.ID))
@@ -312,7 +311,7 @@ public class ParamEditorScreen : EditorScreen
                     {
                         if (SaveCsvDialog(out var path))
                         {
-                            IReadOnlyList<Param.Row> rows = ParamBank.PrimaryBank
+                            IReadOnlyList<PARAM.Row> rows = ParamBank.PrimaryBank
                                 .Params[_activeView._selection.GetActiveParam()].Rows;
                             TryWriteFile(
                                 path,
@@ -351,9 +350,9 @@ public class ParamEditorScreen : EditorScreen
                     {
                         if (PlatformUtils.Instance.OpenFolderDialog("Choose CSV directory", out var path))
                         {
-                            foreach (KeyValuePair<string, Param> param in ParamBank.PrimaryBank.Params)
+                            foreach (KeyValuePair<string, PARAM> param in ParamBank.PrimaryBank.Params)
                             {
-                                IReadOnlyList<Param.Row> rows = param.Value.Rows;
+                                IReadOnlyList<PARAM.Row> rows = param.Value.Rows;
                                 TryWriteFile(
                                     $@"{path}\{param.Key}.csv",
                                     ParamIO.GenerateCSV(rows,
@@ -809,7 +808,7 @@ public class ParamEditorScreen : EditorScreen
                 InputTracker.GetKeyDown(KeyBindings.Current.Param_SelectAll))
             {
                 ParamBank.ClipboardParam = _activeView._selection.GetActiveParam();
-                foreach (Param.Row row in UICache.GetCached(this,
+                foreach (PARAM.Row row in UICache.GetCached(this,
                              (_activeView._viewIndex, _activeView._selection.GetActiveParam()),
                              () => RowSearchEngine.rse.Search(
                                  (ParamBank.PrimaryBank,
@@ -945,12 +944,12 @@ public class ParamEditorScreen : EditorScreen
                         bool onlyAddToSelection = initcmd.Length > 4 && initcmd[4] == "addOnly";
                         if (!onlyAddToSelection)
                             viewToModify._selection.SetActiveRow(null, doFocus);
-                        Param p = ParamBank.PrimaryBank.Params[viewToModify._selection.GetActiveParam()];
+                        PARAM p = ParamBank.PrimaryBank.Params[viewToModify._selection.GetActiveParam()];
                         int id;
                         var parsed = int.TryParse(initcmd[3], out id);
                         if (parsed)
                         {
-                            Param.Row r = p.Rows.FirstOrDefault(r => r.ID == id);
+                            PARAM.Row r = p.Rows.FirstOrDefault(r => r.ID == id);
                             if (r != null)
                             {
                                 if (onlyAddToSelection)
@@ -986,7 +985,7 @@ public class ParamEditorScreen : EditorScreen
                 }
                 else if (initcmd[1] == "massEditCSVExport")
                 {
-                    IReadOnlyList<Param.Row> rows = CsvExportGetRows(Enum.Parse<ParamBank.RowGetType>(initcmd[2]));
+                    IReadOnlyList<PARAM.Row> rows = CsvExportGetRows(Enum.Parse<ParamBank.RowGetType>(initcmd[2]));
                     _currentMEditCSVOutput = ParamIO.GenerateCSV(rows,
                         ParamBank.PrimaryBank.Params[_activeView._selection.GetActiveParam()],
                         CFG.Current.Param_Export_Delimiter[0]);
@@ -999,7 +998,7 @@ public class ParamEditorScreen : EditorScreen
                 else if (initcmd[1] == "massEditSingleCSVExport")
                 {
                     _currentMEditSingleCSVField = initcmd[2];
-                    IReadOnlyList<Param.Row> rows = CsvExportGetRows(Enum.Parse<ParamBank.RowGetType>(initcmd[3]));
+                    IReadOnlyList<PARAM.Row> rows = CsvExportGetRows(Enum.Parse<ParamBank.RowGetType>(initcmd[3]));
                     _currentMEditCSVOutput = ParamIO.GenerateSingleCSV(rows,
                         ParamBank.PrimaryBank.Params[_activeView._selection.GetActiveParam()],
                         _currentMEditSingleCSVField,
@@ -1013,8 +1012,8 @@ public class ParamEditorScreen : EditorScreen
                 }
                 else if (initcmd[1] == "distributionPopup" && initcmd.Length > 2)
                 {
-                    Param p = ParamBank.PrimaryBank.GetParamFromName(_activeView._selection.GetActiveParam());
-                    (PseudoColumn, Param.Column) col = p.GetCol(initcmd[2]);
+                    PARAM p = ParamBank.PrimaryBank.GetParamFromName(_activeView._selection.GetActiveParam());
+                    (PseudoColumn, PARAM.Column) col = p.GetCol(initcmd[2]);
                     _distributionOutput =
                         ParamUtils.GetParamValueDistribution(_activeView._selection.GetSelectedRows(), col);
                     _statisticPopupOutput = String.Join('\n',
@@ -1476,9 +1475,9 @@ public class ParamEditorScreen : EditorScreen
             () => ParamBank.RefreshAllParamDiffCaches(false)));
     }
 
-    private IReadOnlyList<Param.Row> CsvExportGetRows(ParamBank.RowGetType rowType)
+    private IReadOnlyList<PARAM.Row> CsvExportGetRows(ParamBank.RowGetType rowType)
     {
-        IReadOnlyList<Param.Row> rows;
+        IReadOnlyList<PARAM.Row> rows;
 
         var activeParam = _activeView._selection.GetActiveParam();
         if (rowType == ParamBank.RowGetType.AllRows)
@@ -1547,7 +1546,7 @@ public class ParamEditorScreen : EditorScreen
             {
                 if (SaveCsvDialog(out var path))
                 {
-                    IReadOnlyList<Param.Row> rows = CsvExportGetRows(rowType);
+                    IReadOnlyList<PARAM.Row> rows = CsvExportGetRows(rowType);
                     TryWriteFile(
                         path,
                         ParamIO.GenerateCSV(rows,
@@ -1562,7 +1561,7 @@ public class ParamEditorScreen : EditorScreen
                 {
                     if (SaveCsvDialog(out var path))
                     {
-                        IReadOnlyList<Param.Row> rows = CsvExportGetRows(rowType);
+                        IReadOnlyList<PARAM.Row> rows = CsvExportGetRows(rowType);
                         TryWriteFile(
                             path,
                             ParamIO.GenerateSingleCSV(rows,
@@ -1579,7 +1578,7 @@ public class ParamEditorScreen : EditorScreen
                     {
                         if (SaveCsvDialog(out var path))
                         {
-                            IReadOnlyList<Param.Row> rows = CsvExportGetRows(rowType);
+                            IReadOnlyList<PARAM.Row> rows = CsvExportGetRows(rowType);
                             TryWriteFile(
                                 path,
                                 ParamIO.GenerateSingleCSV(rows,
@@ -1608,9 +1607,9 @@ public class ParamEditorScreen : EditorScreen
         ParamBank.ClipboardRows.Clear();
         var baseValue = long.MaxValue;
         selectionState.SortSelection();
-        foreach (Param.Row r in selectionState.GetSelectedRows())
+        foreach (PARAM.Row r in selectionState.GetSelectedRows())
         {
-            ParamBank.ClipboardRows.Add(new Param.Row(r)); // make a clone
+            ParamBank.ClipboardRows.Add(new PARAM.Row(r)); // make a clone
             if (r.ID < baseValue)
             {
                 baseValue = r.ID;
@@ -1648,7 +1647,7 @@ public class ParamEditorScreen : EditorScreen
 
     public void DeleteSelection(ParamEditorSelectionState selectionState)
     {
-        List<Param.Row> toRemove = new(selectionState.GetSelectedRows());
+        List<PARAM.Row> toRemove = new(selectionState.GetSelectedRows());
         DeleteParamsAction act = new(ParamBank.PrimaryBank.Params[selectionState.GetActiveParam()], toRemove);
         EditorActionManager.ExecuteAction(act);
         _views.ForEach(view =>
@@ -1667,17 +1666,17 @@ public class ParamEditorScreen : EditorScreen
 
     public void DuplicateSelection(ParamEditorSelectionState selectionState)
     {
-        Param param = ParamBank.PrimaryBank.Params[selectionState.GetActiveParam()];
-        List<Param.Row> rows = selectionState.GetSelectedRows();
+        PARAM param = ParamBank.PrimaryBank.Params[selectionState.GetActiveParam()];
+        List<PARAM.Row> rows = selectionState.GetSelectedRows();
         if (rows.Count == 0)
         {
             return;
         }
 
-        List<Param.Row> rowsToInsert = new();
-        foreach (Param.Row r in rows)
+        List<PARAM.Row> rowsToInsert = new();
+        foreach (PARAM.Row r in rows)
         {
-            Param.Row newrow = new(r);
+            PARAM.Row newrow = new(r);
             rowsToInsert.Add(newrow);
         }
 
@@ -1917,25 +1916,25 @@ public class ParamEditorScreen : EditorScreen
                 }
                 else if (ImGui.Button("Submit"))
                 {
-                    List<Param.Row> rowsToInsert = new();
+                    List<PARAM.Row> rowsToInsert = new();
                     if (!CFG.Current.Param_PasteAfterSelection)
                     {
-                        foreach (Param.Row r in ParamBank.ClipboardRows)
+                        foreach (PARAM.Row r in ParamBank.ClipboardRows)
                         {
-                            Param.Row newrow = new(r); // more cloning
+                            PARAM.Row newrow = new(r); // more cloning
                             newrow.ID = (int)(r.ID + offset);
                             rowsToInsert.Add(newrow);
                         }
                     }
                     else
                     {
-                        List<Param.Row> rows = _activeView._selection.GetSelectedRows();
-                        Param param = ParamBank.PrimaryBank.Params[_activeView._selection.GetActiveParam()];
-                        insertIndex = param.IndexOfRow(rows.Last()) + 1;
-                        foreach (Param.Row r in ParamBank.ClipboardRows)
+                        List<PARAM.Row> rows = _activeView._selection.GetSelectedRows();
+                        PARAM param = ParamBank.PrimaryBank.Params[_activeView._selection.GetActiveParam()];
+                        insertIndex = Param.Rows.IndexOf(rows.Last()) + 1;
+                        foreach (PARAM.Row r in ParamBank.ClipboardRows)
                         {
                             // Determine new ID based on paste target. Increment ID until a free ID is found.
-                            Param.Row newrow = new(r);
+                            PARAM.Row newrow = new(r);
                             newrow.ID = _activeView._selection.GetSelectedRows().Last().ID;
                             do
                             {
@@ -1961,7 +1960,7 @@ public class ParamEditorScreen : EditorScreen
                         if (res.Count > 0)
                         {
                             _activeView._selection.SetActiveRow(res[0], true);
-                            foreach (Param.Row r in res)
+                            foreach (PARAM.Row r in res)
                             {
                                 _activeView._selection.AddRowToSelection(r);
                             }
@@ -2033,7 +2032,7 @@ public class ParamEditorScreen : EditorScreen
         return _views.Where(e => e != null).Count();
     }
 
-    public (string, List<Param.Row>) GetActiveSelection()
+    public (string, List<PARAM.Row>) GetActiveSelection()
     {
         return (_activeView?._selection?.GetActiveParam(), _activeView?._selection?.GetSelectedRows());
     }

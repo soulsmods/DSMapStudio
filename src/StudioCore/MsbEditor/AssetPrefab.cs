@@ -1,21 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Reflection;
-using System.Numerics;
-using System.Xml.Serialization;
 using SoulsFormats;
-using StudioCore.Scene;
-using System.Diagnostics;
-using Andre.Formats;
-using StudioCore.Editor;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.IO;
-using System.Runtime.Serialization.Formatters.Binary;
-using System.Runtime.Serialization;
 using StudioCore.Platform;
 
 namespace StudioCore.MsbEditor

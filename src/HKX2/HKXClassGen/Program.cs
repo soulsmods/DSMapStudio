@@ -1,10 +1,9 @@
-﻿using System;
-using SoulsFormats.XmlExtensions;
+﻿using SoulsFormats.XmlExtensions;
+using System;
 using System.Xml;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
-using System.Windows.Markup;
 
 /// <summary>
 /// Autogenerates Havok packfile class serializers based on dumped XML reflection data

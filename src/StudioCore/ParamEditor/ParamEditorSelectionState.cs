@@ -1,4 +1,4 @@
-﻿using Andre.Formats;
+﻿using SoulsFormats;
 using StudioCore.Editor;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +12,7 @@ public class ParamEditorSelectionState
     private readonly Dictionary<string, ParamEditorParamSelectionState> _paramStates = new();
     private readonly ParamEditorScreen _scr;
 
-    private readonly List<(string, Param.Row)> pastStack = new();
+    private readonly List<(string, PARAM.Row)> pastStack = new();
     private string _activeParam;
     internal string currentParamSearchString = "";
 
@@ -21,11 +21,11 @@ public class ParamEditorSelectionState
         _scr = paramEditor;
     }
 
-    private void PushHistory(string newParam, Param.Row newRow)
+    private void PushHistory(string newParam, PARAM.Row newRow)
     {
         if (pastStack.Count > 0)
         {
-            (string, Param.Row) prev = pastStack[pastStack.Count - 1];
+            (string, PARAM.Row) prev = pastStack[pastStack.Count - 1];
             if (prev.Item1 == newParam && prev.Item2 == null)
             {
                 pastStack[pastStack.Count - 1] = (prev.Item1, newRow);
@@ -53,7 +53,7 @@ public class ParamEditorSelectionState
     {
         if (pastStack.Count > 0)
         {
-            (string, Param.Row) past = pastStack[pastStack.Count - 1];
+            (string, PARAM.Row) past = pastStack[pastStack.Count - 1];
             pastStack.RemoveAt(pastStack.Count - 1);
             if (past.Item2 == null && pastStack.Count > 0)
             {
@@ -146,7 +146,7 @@ public class ParamEditorSelectionState
         return _activeParam != null && _paramStates[_activeParam].selectionRows.Count > 0;
     }
 
-    public Param.Row GetActiveRow()
+    public PARAM.Row GetActiveRow()
     {
         if (_activeParam == null)
         {
@@ -156,7 +156,7 @@ public class ParamEditorSelectionState
         return _paramStates[_activeParam].activeRow;
     }
 
-    public Param.Row GetCompareRow()
+    public PARAM.Row GetCompareRow()
     {
         if (_activeParam == null)
         {
@@ -166,7 +166,7 @@ public class ParamEditorSelectionState
         return _paramStates[_activeParam].compareRow;
     }
 
-    public Param.Column GetCompareCol()
+    public PARAM.Column GetCompareCol()
     {
         if (_activeParam == null)
         {
@@ -176,7 +176,7 @@ public class ParamEditorSelectionState
         return _paramStates[_activeParam].compareCol;
     }
 
-    public void SetActiveRow(Param.Row row, bool clearSelection, bool isHistory = false)
+    public void SetActiveRow(PARAM.Row row, bool clearSelection, bool isHistory = false)
     {
         if (_activeParam != null)
         {
@@ -203,7 +203,7 @@ public class ParamEditorSelectionState
         }
     }
 
-    public void SetCompareRow(Param.Row row)
+    public void SetCompareRow(PARAM.Row row)
     {
         if (_activeParam != null)
         {
@@ -212,7 +212,7 @@ public class ParamEditorSelectionState
         }
     }
 
-    public void SetCompareCol(Param.Column col)
+    public void SetCompareCol(PARAM.Column col)
     {
         if (_activeParam != null)
         {
@@ -221,7 +221,7 @@ public class ParamEditorSelectionState
         }
     }
 
-    public void ToggleRowInSelection(Param.Row row)
+    public void ToggleRowInSelection(PARAM.Row row)
     {
         if (_activeParam != null)
         {
@@ -240,7 +240,7 @@ public class ParamEditorSelectionState
         //Do not perform vanilla diff here, will be very slow when making large selections
     }
 
-    public void AddRowToSelection(Param.Row row)
+    public void AddRowToSelection(PARAM.Row row)
     {
         if (_activeParam != null)
         {
@@ -254,7 +254,7 @@ public class ParamEditorSelectionState
         //Do not perform vanilla diff here, will be very slow when making large selections
     }
 
-    public void RemoveRowFromSelection(Param.Row row)
+    public void RemoveRowFromSelection(PARAM.Row row)
     {
         if (_activeParam != null)
         {
@@ -263,7 +263,7 @@ public class ParamEditorSelectionState
         }
     }
 
-    public void RemoveRowFromAllSelections(Param.Row row)
+    public void RemoveRowFromAllSelections(PARAM.Row row)
     {
         foreach (ParamEditorParamSelectionState state in _paramStates.Values)
         {
@@ -277,7 +277,7 @@ public class ParamEditorSelectionState
         }
     }
 
-    public List<Param.Row> GetSelectedRows()
+    public List<PARAM.Row> GetSelectedRows()
     {
         if (_activeParam == null)
         {
@@ -287,7 +287,7 @@ public class ParamEditorSelectionState
         return _paramStates[_activeParam].selectionRows;
     }
 
-    public bool[] GetSelectionCache(List<Param.Row> rows, string cacheVer)
+    public bool[] GetSelectionCache(List<PARAM.Row> rows, string cacheVer)
     {
         if (_activeParam == null)
         {
@@ -339,20 +339,20 @@ public class ParamEditorSelectionState
         if (_activeParam != null)
         {
             ParamEditorParamSelectionState s = _paramStates[_activeParam];
-            Param p = ParamBank.PrimaryBank.Params[_activeParam];
-            s.selectionRows.Sort((a, b) => { return p.IndexOfRow(a) - p.IndexOfRow(b); });
+            PARAM p = ParamBank.PrimaryBank.Params[_activeParam];
+            s.selectionRows.Sort((a, b) => { return p.Rows.IndexOf(a) - p.Rows.IndexOf(b); });
         }
     }
 }
 
 internal class ParamEditorParamSelectionState
 {
-    internal Param.Row activeRow;
-    internal Param.Column compareCol;
-    internal Param.Row compareRow;
+    internal PARAM.Row activeRow;
+    internal PARAM.Column compareCol;
+    internal PARAM.Row compareRow;
     internal string currentPropSearchString = "";
     internal string currentRowSearchString = "";
     internal bool selectionCacheDirty = true;
 
-    internal List<Param.Row> selectionRows = new();
+    internal List<PARAM.Row> selectionRows = new();
 }

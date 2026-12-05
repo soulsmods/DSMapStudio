@@ -1,6 +1,6 @@
-﻿using Andre.Formats;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using SoulsFormats;
+using SoulsFormats.Cryptography;
 using StudioCore.Editor;
 using StudioCore.ParamEditor;
 using StudioCore.Platform;
@@ -15,7 +15,7 @@ namespace StudioCore.Utilities;
 public static class ParamValidationTool
 {
     private static Dictionary<string, PARAMDEF> _paramdefs = new Dictionary<string, PARAMDEF>();
-    private static Dictionary<string, Param> _params = new Dictionary<string, Param>();
+    private static Dictionary<string, PARAM> _params = new Dictionary<string, PARAM>();
     private static ulong _paramVersion;
 
     public static void ValidatePadding()
@@ -105,7 +105,7 @@ public static class ParamValidationTool
         {
             try
             {
-                using BND4 bnd = SFUtil.DecryptDS2Regulation(param);
+                BND4 bnd = SL2Decryptor.DecryptDS2Regulation(param);
                 LoadParamFromBinder(bnd, ref _params, out _paramVersion, true);
             }
             catch (Exception e)
@@ -121,7 +121,7 @@ public static class ParamValidationTool
 
             try
             {
-                using BND4 bnd = SFUtil.DecryptDS3Regulation(param);
+                BND4 bnd = RegulationDecryptor.DecryptDS3Regulation(param);
                 LoadParamFromBinder(bnd, ref _params, out _paramVersion, true);
             }
             catch (Exception e)
@@ -135,7 +135,7 @@ public static class ParamValidationTool
         {
             try
             {
-                using BND4 bnd = BND4.Read(param);
+                BND4 bnd = BND4.Read(param);
                 LoadParamFromBinder(bnd, ref _params, out _paramVersion, true);
             }
             catch (Exception e)
@@ -148,7 +148,7 @@ public static class ParamValidationTool
         {
             try
             {
-                using BND4 bnd = SFUtil.DecryptERRegulation(param);
+                BND4 bnd = RegulationDecryptor.DecryptERRegulation(param);
                 LoadParamFromBinder(bnd, ref _params, out _paramVersion, true);
             }
             catch (Exception e)
@@ -161,7 +161,7 @@ public static class ParamValidationTool
         {
             try
             {
-                using BND4 bnd = SFUtil.DecryptAC6Regulation(param);
+                BND4 bnd = RegulationDecryptor.DecryptAC6Regulation(param);
                 LoadParamFromBinder(bnd, ref _params, out _paramVersion, true);
             }
             catch (Exception e)
@@ -171,7 +171,7 @@ public static class ParamValidationTool
         }
     }
 
-    private static void LoadParamFromBinder(IBinder parambnd, ref Dictionary<string, Param> paramBank, out ulong version,
+    private static void LoadParamFromBinder(IBinder parambnd, ref Dictionary<string, PARAM> paramBank, out ulong version,
         bool checkVersion = false, bool validatePadding = false)
     {
         var success = ulong.TryParse(parambnd.Version, out version);
@@ -192,7 +192,7 @@ public static class ParamValidationTool
 
             PARAM p;
 
-            p = PARAM.ReadIgnoreCompression(f.Bytes);
+            p = PARAM.Read(f.Bytes);
             if (!_paramdefs.ContainsKey(p.ParamType ?? ""))
             {
                 TaskLogs.AddLog(

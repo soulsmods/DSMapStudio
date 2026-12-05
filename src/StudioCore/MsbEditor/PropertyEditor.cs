@@ -1,5 +1,4 @@
-﻿using Andre.Formats;
-using static Andre.Native.ImGuiBindings;
+﻿using static Andre.Native.ImGuiBindings;
 using Microsoft.Extensions.Logging;
 using SoulsFormats;
 using StudioCore.Banks;
@@ -466,8 +465,8 @@ public class PropertyEditor
 
     private void PropEditorParamRow(Entity selection)
     {
-        IReadOnlyList<Param.Cell> cells = new List<Param.Cell>();
-        if (selection.WrappedObject is Param.Row row)
+        IReadOnlyList<PARAM.Cell> cells = new List<PARAM.Cell>();
+        if (selection.WrappedObject is PARAM.Row row)
         {
             cells = row.Cells;
         }
@@ -486,7 +485,7 @@ public class PropertyEditor
         PropEditorPropInfoRow(selection.WrappedObject, nameProp, "Name", ref id, selection);
         PropEditorPropInfoRow(selection.WrappedObject, idProp, "ID", ref id, selection);
 
-        foreach (Param.Cell cell in cells)
+        foreach (PARAM.Cell cell in cells)
         {
             PropEditorPropCellRow(cell, ref id, selection);
         }
@@ -494,7 +493,7 @@ public class PropertyEditor
         ImGui.Columns(1);
     }
 
-    public void PropEditorParamRow(Param.Row row)
+    public void PropEditorParamRow(PARAM.Row row)
     {
         ImGui.Columns(2);
         ImGui.Separator();
@@ -508,7 +507,7 @@ public class PropertyEditor
         PropEditorPropInfoRow(row, idProp, "ID", ref id, null);
         ImGui.PopStyleColor(1);
 
-        foreach (Param.Column cell in row.Columns)
+        foreach (PARAM.Column cell in row.Columns)
         {
             PropEditorPropCellRow(row[cell], ref id, null);
         }
@@ -524,7 +523,7 @@ public class PropertyEditor
             prop, rowOrWrappedObject, nullableSelection);
     }
 
-    private void PropEditorPropCellRow(Param.Cell cell, ref int id, Entity nullableSelection)
+    private void PropEditorPropCellRow(PARAM.Cell cell, ref int id, Entity nullableSelection)
     {
         PropEditorPropRow(cell.Value, ref id, cell.Def.InternalName, cell.Value.GetType(), null,
             cell.Def.InternalName, cell.GetType().GetProperty("Value"), cell, nullableSelection);
@@ -1082,7 +1081,7 @@ public class PropertyEditor
             Entity firstEnt = entSelection.First();
             if (entSelection.All(e => e.WrappedObject.GetType() == firstEnt.WrappedObject.GetType()))
             {
-                if (firstEnt.WrappedObject is Param.Row prow || firstEnt.WrappedObject is MergedParamRow)
+                if (firstEnt.WrappedObject is PARAM.Row prow || firstEnt.WrappedObject is MergedParamRow)
                 {
                     ImGui.TextColored(new Vector4(1.0f, 1.0f, 0.0f, 1.0f), " Cannot edit multiples of this map object.");
                     ImGui.EndChild();
@@ -1121,7 +1120,7 @@ public class PropertyEditor
                 return;
             }
 
-            if (firstEnt.WrappedObject is Param.Row prow || firstEnt.WrappedObject is MergedParamRow)
+            if (firstEnt.WrappedObject is PARAM.Row prow || firstEnt.WrappedObject is MergedParamRow)
             {
                 PropEditorParamRow(firstEnt);
             }

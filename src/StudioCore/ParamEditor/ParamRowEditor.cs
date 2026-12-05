@@ -1,5 +1,4 @@
-﻿using Andre.Formats;
-using static Andre.Native.ImGuiBindings;
+﻿using static Andre.Native.ImGuiBindings;
 using SoulsFormats;
 using StudioCore.Editor;
 using System;
@@ -53,8 +52,8 @@ public class ParamRowEditor
         }
     }
 
-    private void PropEditorParamRow_RowFields(ParamBank bank, Param.Row row, Param.Row vrow,
-        List<(string, Param.Row)> auxRows, Param.Row crow, ref int imguiId, ParamEditorSelectionState selection)
+    private void PropEditorParamRow_RowFields(ParamBank bank, PARAM.Row row, PARAM.Row vrow,
+        List<(string, PARAM.Row)> auxRows, PARAM.Row crow, ref int imguiId, ParamEditorSelectionState selection)
     {
         ImGui.PushStyleColorVec4(ImGuiCol.Text, new Vector4(0.8f, 0.8f, 1.0f, 1.0f));
         PropertyInfo nameProp = row.GetType().GetProperty("Name");
@@ -65,19 +64,19 @@ public class ParamRowEditor
         ImGui.Spacing();
     }
 
-    private void PropEditorParamRow_PinnedFields(List<string> pinList, ParamBank bank, Param.Row row,
-        Param.Row vrow, List<(string, Param.Row)> auxRows, Param.Row crow, List<(PseudoColumn, Param.Column)> cols,
-        List<(PseudoColumn, Param.Column)> vcols, List<List<(PseudoColumn, Param.Column)>> auxCols, ref int imguiId,
+    private void PropEditorParamRow_PinnedFields(List<string> pinList, ParamBank bank, PARAM.Row row,
+        PARAM.Row vrow, List<(string, PARAM.Row)> auxRows, PARAM.Row crow, List<(PseudoColumn, PARAM.Column)> cols,
+        List<(PseudoColumn, PARAM.Column)> vcols, List<List<(PseudoColumn, PARAM.Column)>> auxCols, ref int imguiId,
         string activeParam, ParamEditorSelectionState selection)
     {
         List<string> pinnedFields = new List<string>(pinList);
         foreach (var field in pinnedFields)
         {
-            List<(PseudoColumn, Param.Column)> matches =
+            List<(PseudoColumn, PARAM.Column)> matches =
                 cols.Where((x, i) => x.Item2 != null && x.Item2.Def.InternalName == field).ToList();
-            List<(PseudoColumn, Param.Column)> vmatches =
+            List<(PseudoColumn, PARAM.Column)> vmatches =
                 vcols.Where((x, i) => x.Item2 != null && x.Item2.Def.InternalName == field).ToList();
-            List<List<(PseudoColumn, Param.Column)>> auxMatches = auxCols.Select((aux, i) =>
+            List<List<(PseudoColumn, PARAM.Column)>> auxMatches = auxCols.Select((aux, i) =>
                 aux.Where((x, i) => x.Item2 != null && x.Item2.Def.InternalName == field).ToList()).ToList();
             for (var i = 0; i < matches.Count; i++)
             {
@@ -95,9 +94,9 @@ public class ParamRowEditor
         }
     }
 
-    private void PropEditorParamRow_MainFields(ParamMetaData meta, ParamBank bank, Param.Row row, Param.Row vrow,
-        List<(string, Param.Row)> auxRows, Param.Row crow, List<(PseudoColumn, Param.Column)> cols,
-        List<(PseudoColumn, Param.Column)> vcols, List<List<(PseudoColumn, Param.Column)>> auxCols, ref int imguiId,
+    private void PropEditorParamRow_MainFields(ParamMetaData meta, ParamBank bank, PARAM.Row row, PARAM.Row vrow,
+        List<(string, PARAM.Row)> auxRows, PARAM.Row crow, List<(PseudoColumn, PARAM.Column)> cols,
+        List<(PseudoColumn, PARAM.Column)> vcols, List<List<(PseudoColumn, PARAM.Column)>> auxCols, ref int imguiId,
         string activeParam, ParamEditorSelectionState selection)
     {
         List<string> fieldOrder = meta != null && meta.AlternateOrder != null && CFG.Current.Param_AllowFieldReorder
@@ -121,11 +120,11 @@ public class ParamRowEditor
                 continue;
             }
 
-            List<(PseudoColumn, Param.Column)> matches =
+            List<(PseudoColumn, PARAM.Column)> matches =
                 cols?.Where((x, i) => x.Item2 != null && x.Item2.Def.InternalName == field).ToList();
-            List<(PseudoColumn, Param.Column)> vmatches =
+            List<(PseudoColumn, PARAM.Column)> vmatches =
                 vcols?.Where((x, i) => x.Item2 != null && x.Item2.Def.InternalName == field).ToList();
-            List<List<(PseudoColumn, Param.Column)>> auxMatches = auxCols?.Select((aux, i) =>
+            List<List<(PseudoColumn, PARAM.Column)>> auxMatches = auxCols?.Select((aux, i) =>
                 aux.Where((x, i) => x.Item2 != null && x.Item2.Def.InternalName == field).ToList()).ToList();
             for (var i = 0; i < matches.Count; i++)
             {
@@ -144,8 +143,8 @@ public class ParamRowEditor
         }
     }
 
-    public void PropEditorParamRow(ParamBank bank, Param.Row row, Param.Row vrow, List<(string, Param.Row)> auxRows,
-        Param.Row crow, ref string propSearchString, string activeParam, bool isActiveView,
+    public void PropEditorParamRow(ParamBank bank, PARAM.Row row, PARAM.Row vrow, List<(string, PARAM.Row)> auxRows,
+        PARAM.Row crow, ref string propSearchString, string activeParam, bool isActiveView,
         ParamEditorSelectionState selection)
     {
         ParamMetaData meta = ParamMetaData.Get(row.Def);
@@ -192,7 +191,7 @@ public class ParamRowEditor
                         ImGui.Text("Vanilla");
                     }
 
-                    foreach ((var name, Param.Row r) in auxRows)
+                    foreach ((var name, PARAM.Row r) in auxRows)
                     {
                         if (ImGui.TableNextColumn())
                         {
@@ -205,11 +204,11 @@ public class ParamRowEditor
                 EditorDecorations.ImguiTableSeparator();
 
                 var search = propSearchString;
-                List<(PseudoColumn, Param.Column)> cols = UICache.GetCached(_paramEditor, row, "fieldFilter",
+                List<(PseudoColumn, PARAM.Column)> cols = UICache.GetCached(_paramEditor, row, "fieldFilter",
                     () => CellSearchEngine.cse.Search((activeParam, row), search, true, true));
-                List<(PseudoColumn, Param.Column)> vcols = UICache.GetCached(_paramEditor, vrow, "vFieldFilter",
+                List<(PseudoColumn, PARAM.Column)> vcols = UICache.GetCached(_paramEditor, vrow, "vFieldFilter",
                     () => cols.Select((x, i) => x.GetAs(ParamBank.VanillaBank.GetParamFromName(activeParam))).ToList());
-                List<List<(PseudoColumn, Param.Column)>> auxCols = UICache.GetCached(_paramEditor, auxRows,
+                List<List<(PseudoColumn, PARAM.Column)>> auxCols = UICache.GetCached(_paramEditor, auxRows,
                     "auxFieldFilter",
                     () => auxRows.Select((r, i) =>
                         cols.Select((c, j) => c.GetAs(ParamBank.AuxBanks[r.Item1].GetParamFromName(activeParam)))
@@ -236,8 +235,8 @@ public class ParamRowEditor
     }
 
     // Many parameter options, which may be simplified.
-    private void PropEditorPropInfoRow(ParamBank bank, Param.Row row, Param.Row vrow,
-        List<(string, Param.Row)> auxRows, Param.Row crow, PropertyInfo prop, string visualName, ref int imguiId,
+    private void PropEditorPropInfoRow(ParamBank bank, PARAM.Row row, PARAM.Row vrow,
+        List<(string, PARAM.Row)> auxRows, PARAM.Row crow, PropertyInfo prop, string visualName, ref int imguiId,
         ParamEditorSelectionState selection)
     {
         PropEditorPropRow(
@@ -260,9 +259,9 @@ public class ParamRowEditor
             selection);
     }
 
-    private void PropEditorPropCellRow(ParamBank bank, Param.Row row, Param.Row crow,
-        (PseudoColumn, Param.Column) col, Param.Row vrow, (PseudoColumn, Param.Column) vcol,
-        List<(string, Param.Row)> auxRows, List<(PseudoColumn, Param.Column)> auxCols, string fieldOffset,
+    private void PropEditorPropCellRow(ParamBank bank, PARAM.Row row, PARAM.Row crow,
+        (PseudoColumn, PARAM.Column) col, PARAM.Row vrow, (PseudoColumn, PARAM.Column) vcol,
+        List<(string, PARAM.Row)> auxRows, List<(PseudoColumn, PARAM.Column)> auxCols, string fieldOffset,
         ref int imguiId, string activeParam, bool isPinned, ParamEditorSelectionState selection)
     {
         PropEditorPropRow(
@@ -275,7 +274,7 @@ public class ParamRowEditor
             fieldOffset != null ? "0x" + fieldOffset : null, col.Item2.Def.InternalName,
             FieldMetaData.Get(col.Item2.Def),
             col.GetColumnType(),
-            typeof(Param.Cell).GetProperty("Value"),
+            typeof(PARAM.Cell).GetProperty("Value"),
             row[col.Item2],
             row,
             activeParam,
@@ -286,8 +285,8 @@ public class ParamRowEditor
 
     private void PropEditorPropRow(ParamBank bank, object oldval, object compareval, object vanillaval,
         List<object> auxVals, ref int imguiId, string fieldOffset, string internalName, FieldMetaData cellMeta,
-        Type propType, PropertyInfo proprow, Param.Cell? nullableCell, Param.Row row, string activeParam,
-        bool isPinned, Param.Column? col, ParamEditorSelectionState selection)
+        Type propType, PropertyInfo proprow, PARAM.Cell? nullableCell, PARAM.Row row, string activeParam,
+        bool isPinned, PARAM.Column? col, ParamEditorSelectionState selection)
     {
         var Wiki = cellMeta?.Wiki;
 
@@ -510,7 +509,7 @@ public class ParamRowEditor
     }
 
     private void AdditionalColumnValue(object colVal, Type propType, ParamBank bank, List<ParamRef> RefTypes,
-        List<FMGRef> FmgRef, Param.Row context, ParamEnum Enum, string imguiSuffix)
+        List<FMGRef> FmgRef, PARAM.Row context, ParamEnum Enum, string imguiSuffix)
     {
         if (colVal == null)
         {
@@ -546,7 +545,7 @@ public class ParamRowEditor
         }
     }
 
-    private static string OffsetTextOfColumn(Param.Column? col)
+    private static string OffsetTextOfColumn(PARAM.Column? col)
     {
         if (col == null)
         {
@@ -612,7 +611,7 @@ public class ParamRowEditor
     }
 
     private void PropertyRowNameContextMenuItems(ParamBank bank, string internalName, FieldMetaData cellMeta,
-        string activeParam, bool showPinOptions, bool isPinned, Param.Column col,
+        string activeParam, bool showPinOptions, bool isPinned, PARAM.Column col,
         ParamEditorSelectionState selection, Type propType, string Wiki, dynamic oldval)
     {
         var scale = MapStudioNew.GetUIScale();
@@ -748,7 +747,7 @@ public class ParamRowEditor
         ImGui.PopStyleVar(1);
     }
 
-    private void PropertyRowValueContextMenuItems(ParamBank bank, Param.Row row, string internalName,
+    private void PropertyRowValueContextMenuItems(ParamBank bank, PARAM.Row row, string internalName,
         string VirtualRef, List<ExtRef> ExtRefs, dynamic oldval, ref object newval, List<ParamRef> RefTypes,
         List<FMGRef> FmgRef, ParamEnum Enum)
     {
