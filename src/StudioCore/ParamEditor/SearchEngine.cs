@@ -1,4 +1,3 @@
-using Andre.Formats;
 using SoulsFormats;
 using StudioCore.ParamEditor;
 using StudioCore.TextEditor;
@@ -235,16 +234,16 @@ internal class MultiStageSearchEngine<A, B, C, D> : SearchEngine<A, B>
 }
 
 internal class ParamAndRowSearchEngine : MultiStageSearchEngine<ParamEditorSelectionState, (MassEditRowSource,
-    Param.Row), (ParamBank, Param), Param.Row>
+    PARAM.Row), (ParamBank, PARAM), PARAM.Row>
 {
-    public static SearchEngine<ParamEditorSelectionState, (MassEditRowSource, Param.Row)> parse =
+    public static SearchEngine<ParamEditorSelectionState, (MassEditRowSource, PARAM.Row)> parse =
         new ParamAndRowSearchEngine();
 
     internal override void Setup()
     {
         unpacker = selection =>
         {
-            List<(MassEditRowSource, Param.Row)> list = new();
+            List<(MassEditRowSource, PARAM.Row)> list = new();
             list.AddRange(selection.GetSelectedRows().Select((x, i) => (MassEditRowSource.Selection, x)));
             list.AddRange(ParamBank.ClipboardRows.Select((x, i) => (MassEditRowSource.Clipboard, x)));
             return list;
@@ -273,7 +272,7 @@ internal enum MassEditRowSource
     Clipboard
 }
 
-internal class ParamSearchEngine : SearchEngine<bool, (ParamBank, Param)>
+internal class ParamSearchEngine : SearchEngine<bool, (ParamBank, PARAM)>
 {
     public static ParamSearchEngine pse = new();
     private ParamBank bank => ParamBank.PrimaryBank;
@@ -333,14 +332,14 @@ internal class ParamSearchEngine : SearchEngine<bool, (ParamBank, Param)>
     }
 }
 
-internal class RowSearchEngine : SearchEngine<(ParamBank, Param), Param.Row>
+internal class RowSearchEngine : SearchEngine<(ParamBank, PARAM), PARAM.Row>
 {
     public static RowSearchEngine rse = new();
     private ParamBank bank => ParamBank.PrimaryBank;
 
     internal override void Setup()
     {
-        unpacker = param => new List<Param.Row>(param.Item2.Rows);
+        unpacker = param => new List<PARAM.Row>(param.Item2.Rows);
         filterList.Add("modified", newCmd(new string[0],
             "Selects rows which do not match the vanilla version, or are added. Ignores row name", noArgs(context =>
                 {
@@ -358,7 +357,7 @@ internal class RowSearchEngine : SearchEngine<(ParamBank, Param), Param.Row>
                         return row => true;
                     }
 
-                    Param vanilParam = ParamBank.VanillaBank.Params[paramName];
+                    PARAM vanilParam = ParamBank.VanillaBank.Params[paramName];
                     return row => vanilParam[row.ID] == null;
                 }
             )));
@@ -419,14 +418,13 @@ internal class RowSearchEngine : SearchEngine<(ParamBank, Param), Param.Row>
                 var field = args[0];
                 return noContext(row =>
                 {
-                    Param.Cell? cq = row[field];
+                    PARAM.Cell? cq = row[field];
                     if (cq == null)
                     {
                         throw new Exception();
                     }
 
-                    Param.Cell c = cq.Value;
-                    var term = c.Value.ToParamEditorString();
+                    var term = cq.Value.ToParamEditorString();
                     return rx.IsMatch(term);
                 });
             }));
@@ -440,13 +438,13 @@ internal class RowSearchEngine : SearchEngine<(ParamBank, Param), Param.Row>
                 var ceil = double.Parse(args[2]);
                 return noContext(row =>
                 {
-                    Param.Cell? c = row[field];
+                    PARAM.Cell? c = row[field];
                     if (c == null)
                     {
                         throw new Exception();
                     }
 
-                    return Convert.ToDouble(c.Value.Value) >= floor && Convert.ToDouble(c.Value.Value) <= ceil;
+                    return Convert.ToDouble(c.Value) >= floor && Convert.ToDouble(c.Value) <= ceil;
                 });
             }));
         filterList.Add("propref", newCmd(new[] { "field internalName", "referenced row name (regex)" },
@@ -462,16 +460,16 @@ internal class RowSearchEngine : SearchEngine<(ParamBank, Param), Param.Row>
                         .FindAll(p => bank.Params.ContainsKey(p.param));
                     return row =>
                     {
-                        Param.Cell? c = row[field];
+                        PARAM.Cell? c = row[field];
                         if (c == null)
                         {
                             throw new Exception();
                         }
 
-                        var val = (int)c.Value.Value;
+                        var val = (int)c.Value;
                         foreach (ParamRef rt in validFields)
                         {
-                            Param.Row r = bank.Params[rt.param][val];
+                            PARAM.Row r = bank.Params[rt.param][val];
                             if (r != null && rx.IsMatch(r.Name ?? ""))
                             {
                                 return true;
@@ -490,13 +488,13 @@ internal class RowSearchEngine : SearchEngine<(ParamBank, Param), Param.Row>
                 return context =>
                 {
                     var paramName = context.Item1.GetKeyForParam(context.Item2);
-                    IReadOnlyList<Param.Column> cols = context.Item2.Columns;
-                    (PseudoColumn, Param.Column) testCol = context.Item2.GetCol(field);
+                    IReadOnlyList<PARAM.Column> cols = context.Item2.Columns;
+                    (PseudoColumn, PARAM.Column) testCol = context.Item2.GetCol(field);
                     return row =>
                     {
-                        (string paramName, Param.Row row) cseSearchContext = (paramName, row);
-                        List<(PseudoColumn, Param.Column)> res = CellSearchEngine.cse.Search(cseSearchContext,
-                            new List<(PseudoColumn, Param.Column)> { testCol }, args[1], lenient, false);
+                        (string paramName, PARAM.Row row) cseSearchContext = (paramName, row);
+                        List<(PseudoColumn, PARAM.Column)> res = CellSearchEngine.cse.Search(cseSearchContext,
+                            new List<(PseudoColumn, PARAM.Column)> { testCol }, args[1], lenient, false);
                         return res.Contains(testCol);
                     };
                 };
@@ -552,23 +550,22 @@ internal class RowSearchEngine : SearchEngine<(ParamBank, Param), Param.Row>
                 var field = args[0];
                 return param =>
                 {
-                    Param vparam = ParamBank.VanillaBank.GetParamFromName(param.Item1.GetKeyForParam(param.Item2));
+                    PARAM vparam = ParamBank.VanillaBank.GetParamFromName(param.Item1.GetKeyForParam(param.Item2));
                     return row =>
                     {
-                        Param.Row vrow = vparam[row.ID];
+                        PARAM.Row vrow = vparam[row.ID];
                         if (vrow == null)
                         {
                             return false;
                         }
 
-                        Param.Cell? cq = vrow[field];
+                        PARAM.Cell? cq = vrow[field];
                         if (cq == null)
                         {
                             throw new Exception();
                         }
 
-                        Param.Cell c = cq.Value;
-                        var term = c.Value.ToParamEditorString();
+                        var term = cq.Value.ToParamEditorString();
                         return rx.IsMatch(term);
                     };
                 };
@@ -583,22 +580,22 @@ internal class RowSearchEngine : SearchEngine<(ParamBank, Param), Param.Row>
                 var ceil = double.Parse(args[2]);
                 return param =>
                 {
-                    Param vparam = ParamBank.VanillaBank.GetParamFromName(param.Item1.GetKeyForParam(param.Item2));
+                    PARAM vparam = ParamBank.VanillaBank.GetParamFromName(param.Item1.GetKeyForParam(param.Item2));
                     return row =>
                     {
-                        Param.Row vrow = vparam[row.ID];
+                        PARAM.Row vrow = vparam[row.ID];
                         if (vrow == null)
                         {
                             return false;
                         }
 
-                        Param.Cell? c = vrow[field];
+                        PARAM.Cell? c = vrow[field];
                         if (c == null)
                         {
                             throw new Exception();
                         }
 
-                        return Convert.ToDouble(c.Value.Value) >= floor && Convert.ToDouble(c.Value.Value) <= ceil;
+                        return Convert.ToDouble(c.Value) >= floor && Convert.ToDouble(c.Value) <= ceil;
                     };
                 };
             }, () => CFG.Current.Param_AdvancedMassedit));
@@ -616,23 +613,22 @@ internal class RowSearchEngine : SearchEngine<(ParamBank, Param), Param.Row>
 
                 return param =>
                 {
-                    Param vparam = bank.GetParamFromName(param.Item1.GetKeyForParam(param.Item2));
+                    PARAM vparam = bank.GetParamFromName(param.Item1.GetKeyForParam(param.Item2));
                     return row =>
                     {
-                        Param.Row vrow = vparam[row.ID];
+                        PARAM.Row vrow = vparam[row.ID];
                         if (vrow == null)
                         {
                             return false;
                         }
 
-                        Param.Cell? cq = vrow[field];
+                        PARAM.Cell? cq = vrow[field];
                         if (cq == null)
                         {
                             throw new Exception();
                         }
 
-                        Param.Cell c = cq.Value;
-                        var term = c.Value.ToParamEditorString();
+                        var term = cq.Value.ToParamEditorString();
                         return rx.IsMatch(term);
                     };
                 };
@@ -657,17 +653,17 @@ internal class RowSearchEngine : SearchEngine<(ParamBank, Param), Param.Row>
 
                 return param =>
                 {
-                    Param vparam = bank.GetParamFromName(param.Item1.GetKeyForParam(param.Item2));
+                    PARAM vparam = bank.GetParamFromName(param.Item1.GetKeyForParam(param.Item2));
                     return row =>
                     {
-                        Param.Row vrow = vparam[row.ID];
-                        Param.Cell? c = vrow[field];
+                        PARAM.Row vrow = vparam[row.ID];
+                        PARAM.Cell? c = vrow[field];
                         if (c == null)
                         {
                             throw new Exception();
                         }
 
-                        return Convert.ToDouble(c.Value.Value) >= floor && Convert.ToDouble(c.Value.Value) <= ceil;
+                        return Convert.ToDouble(c.Value) >= floor && Convert.ToDouble(c.Value) <= ceil;
                     };
                 };
             }, () => ParamBank.AuxBanks.Count > 0 && CFG.Current.Param_AdvancedMassedit));
@@ -685,15 +681,15 @@ internal class RowSearchEngine : SearchEngine<(ParamBank, Param), Param.Row>
                     var otherParam = args[1];
                     var otherField = args[2];
                     var otherSearchTerm = args[3];
-                    Param otherParamReal;
+                    PARAM otherParamReal;
                     if (!ParamBank.PrimaryBank.Params.TryGetValue(otherParam, out otherParamReal))
                     {
                         throw new Exception("Could not find param " + otherParam);
                     }
 
-                    List<Param.Row> rows = rse.Search((ParamBank.PrimaryBank, otherParamReal), otherSearchTerm,
+                    List<PARAM.Row> rows = rse.Search((ParamBank.PrimaryBank, otherParamReal), otherSearchTerm,
                         lenient, false);
-                    (PseudoColumn, Param.Column) otherFieldReal = otherParamReal.GetCol(otherField);
+                    (PseudoColumn, PARAM.Column) otherFieldReal = otherParamReal.GetCol(otherField);
                     if (!otherFieldReal.IsColumnValid())
                     {
                         throw new Exception("Could not find field " + otherField);
@@ -703,7 +699,7 @@ internal class RowSearchEngine : SearchEngine<(ParamBank, Param), Param.Row>
                         .Distinct().ToHashSet();
                     return param =>
                     {
-                        (PseudoColumn, Param.Column) thisFieldReal = param.Item2.GetCol(thisField);
+                        (PseudoColumn, PARAM.Column) thisFieldReal = param.Item2.GetCol(thisField);
                         if (!thisFieldReal.IsColumnValid())
                         {
                             throw new Exception("Could not find field " + thisField);
@@ -788,7 +784,7 @@ internal class RowSearchEngine : SearchEngine<(ParamBank, Param), Param.Row>
     }
 }
 
-internal class CellSearchEngine : SearchEngine<(string, Param.Row), (PseudoColumn, Param.Column)>
+internal class CellSearchEngine : SearchEngine<(string, PARAM.Row), (PseudoColumn, PARAM.Column)>
 {
     public static CellSearchEngine cse = new();
 
@@ -796,7 +792,7 @@ internal class CellSearchEngine : SearchEngine<(string, Param.Row), (PseudoColum
     {
         unpacker = row =>
         {
-            List<(PseudoColumn, Param.Column)> list = new();
+            List<(PseudoColumn, PARAM.Column)> list = new();
             list.Add((PseudoColumn.ID, null));
             list.Add((PseudoColumn.Name, null));
             list.AddRange(row.Item2.Columns.Select((cell, i) => (PseudoColumn.None, cell)));
@@ -828,7 +824,7 @@ internal class CellSearchEngine : SearchEngine<(string, Param.Row), (PseudoColum
                             return true;
                         }
 
-                        if (rx.IsMatch(cell.Item2.Def.InternalName))
+                        if (rx.IsMatch((string)cell.Item2.Def.InternalName))
                         {
                             return true;
                         }
@@ -846,13 +842,13 @@ internal class CellSearchEngine : SearchEngine<(string, Param.Row), (PseudoColum
                     throw new Exception("Can't check if cell is modified - not part of a param");
                 }
 
-                Param vParam = ParamBank.VanillaBank.Params?[row.Item1];
+                PARAM vParam = ParamBank.VanillaBank.Params?[row.Item1];
                 if (vParam == null)
                 {
                     throw new Exception("Can't check if cell is modified - no vanilla param");
                 }
 
-                Param.Row r = vParam[row.Item2.ID];
+                PARAM.Row r = vParam[row.Item2.ID];
                 if (r == null)
                 {
                     return col => true;
@@ -860,7 +856,7 @@ internal class CellSearchEngine : SearchEngine<(string, Param.Row), (PseudoColum
 
                 return col =>
                 {
-                    (PseudoColumn, Param.Column) vcol = col.GetAs(vParam);
+                    (PseudoColumn, PARAM.Column) vcol = col.GetAs(vParam);
                     var valA = row.Item2.Get(col);
                     var valB = r.Get(vcol);
                     return ParamUtils.IsValueDiff(ref valA, ref valB, col.GetColumnType());
@@ -883,20 +879,20 @@ internal class CellSearchEngine : SearchEngine<(string, Param.Row), (PseudoColum
                         throw new Exception("Can't check if cell is modified - not part of a param");
                     }
 
-                    Param auxParam = bank.Params?[row.Item1];
+                    PARAM auxParam = bank.Params?[row.Item1];
                     if (auxParam == null)
                     {
                         throw new Exception("Can't check if cell is modified - no aux param");
                     }
 
-                    Param vParam = ParamBank.VanillaBank.Params?[row.Item1];
+                    PARAM vParam = ParamBank.VanillaBank.Params?[row.Item1];
                     if (vParam == null)
                     {
                         throw new Exception("Can't check if cell is modified - no vanilla param");
                     }
 
-                    Param.Row r = auxParam[row.Item2.ID];
-                    Param.Row r2 = vParam[row.Item2.ID];
+                    PARAM.Row r = auxParam[row.Item2.ID];
+                    PARAM.Row r2 = vParam[row.Item2.ID];
                     if (r == null)
                     {
                         return col => false;
@@ -909,8 +905,8 @@ internal class CellSearchEngine : SearchEngine<(string, Param.Row), (PseudoColum
 
                     return col =>
                     {
-                        (PseudoColumn, Param.Column) auxcol = col.GetAs(auxParam);
-                        (PseudoColumn, Param.Column) vcol = col.GetAs(vParam);
+                        (PseudoColumn, PARAM.Column) auxcol = col.GetAs(auxParam);
+                        (PseudoColumn, PARAM.Column) vcol = col.GetAs(vParam);
                         var valA = r.Get(auxcol);
                         var valB = r2.Get(vcol);
                         return ParamUtils.IsValueDiff(ref valA, ref valB, col.GetColumnType());

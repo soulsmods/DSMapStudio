@@ -1,4 +1,4 @@
-﻿using Andre.Formats;
+﻿using SoulsFormats;
 using StudioCore.ParamEditor;
 using StudioCore.TextEditor;
 using System;
@@ -144,16 +144,16 @@ public class PropertiesChangedAction : EditorAction
 public class AddParamsAction : EditorAction
 {
     private readonly bool appOnly;
-    private readonly List<Param.Row> Clonables = new();
-    private readonly List<Param.Row> Clones = new();
+    private readonly List<PARAM.Row> Clonables = new();
+    private readonly List<PARAM.Row> Clones = new();
     private readonly int InsertIndex;
-    private readonly Param Param;
-    private readonly List<Param.Row> Removed = new();
+    private readonly PARAM Param;
+    private readonly List<PARAM.Row> Removed = new();
     private readonly List<int> RemovedIndex = new();
     private readonly bool replParams;
     private string ParamString;
 
-    public AddParamsAction(Param param, string pstring, List<Param.Row> rows, bool appendOnly, bool replaceParams,
+    public AddParamsAction(PARAM param, string pstring, List<PARAM.Row> rows, bool appendOnly, bool replaceParams,
         int index = -1)
     {
         Param = param;
@@ -166,13 +166,13 @@ public class AddParamsAction : EditorAction
 
     public override ActionEvent Execute()
     {
-        foreach (Param.Row row in Clonables)
+        foreach (PARAM.Row row in Clonables)
         {
-            var newrow = new Param.Row(row);
+            var newrow = new PARAM.Row(row);
             if (InsertIndex > -1)
             {
                 newrow.Name = row.Name != null ? row.Name + "_1" : "";
-                Param.InsertRow(InsertIndex, newrow);
+                Param.Rows.Insert(InsertIndex, newrow);
             }
             else
             {
@@ -180,10 +180,10 @@ public class AddParamsAction : EditorAction
                 {
                     if (replParams)
                     {
-                        Param.Row existing = Param[row.ID];
-                        RemovedIndex.Add(Param.IndexOfRow(existing));
+                        PARAM.Row existing = Param[row.ID];
+                        RemovedIndex.Add(Param.Rows.IndexOf(existing));
                         Removed.Add(existing);
-                        Param.RemoveRow(existing);
+                        Param.Rows.Remove(existing);
                     }
                     else
                     {
@@ -195,7 +195,7 @@ public class AddParamsAction : EditorAction
                         }
 
                         newrow.ID = newID;
-                        Param.InsertRow(Param.IndexOfRow(Param[newID - 1]) + 1, newrow);
+                        Param.Rows.Insert(Param.Rows.IndexOf(Param[newID - 1]) + 1, newrow);
                     }
                 }
 
@@ -204,12 +204,12 @@ public class AddParamsAction : EditorAction
                     newrow.Name = row.Name != null ? row.Name : "";
                     if (appOnly)
                     {
-                        Param.AddRow(newrow);
+                        Param.Rows.Add(newrow);
                     }
                     else
                     {
                         var index = 0;
-                        foreach (Param.Row r in Param.Rows)
+                        foreach (PARAM.Row r in Param.Rows)
                         {
                             if (r.ID > newrow.ID)
                             {
@@ -219,7 +219,7 @@ public class AddParamsAction : EditorAction
                             index++;
                         }
 
-                        Param.InsertRow(index, newrow);
+                        Param.Rows.Insert(index, newrow);
                     }
                 }
             }
@@ -239,12 +239,12 @@ public class AddParamsAction : EditorAction
     {
         for (var i = 0; i < Clones.Count(); i++)
         {
-            Param.RemoveRow(Clones[i]);
+            Param.Rows.Remove(Clones[i]);
         }
 
         for (var i = Removed.Count() - 1; i >= 0; i--)
         {
-            Param.InsertRow(RemovedIndex[i], Removed[i]);
+            Param.Rows.Insert(RemovedIndex[i], Removed[i]);
         }
 
         Clones.Clear();
@@ -253,7 +253,7 @@ public class AddParamsAction : EditorAction
         return ActionEvent.NoEvent;
     }
 
-    public List<Param.Row> GetResultantRows()
+    public List<PARAM.Row> GetResultantRows()
     {
         return Clones;
     }
@@ -261,12 +261,12 @@ public class AddParamsAction : EditorAction
 
 public class DeleteParamsAction : EditorAction
 {
-    private readonly List<Param.Row> Deletables = new();
-    private readonly Param Param;
+    private readonly List<PARAM.Row> Deletables = new();
+    private readonly PARAM Param;
     private readonly List<int> RemoveIndices = new();
     private readonly bool SetSelection = false;
 
-    public DeleteParamsAction(Param param, List<Param.Row> rows)
+    public DeleteParamsAction(PARAM param, List<PARAM.Row> rows)
     {
         Param = param;
         Deletables.AddRange(rows);
@@ -274,10 +274,10 @@ public class DeleteParamsAction : EditorAction
 
     public override ActionEvent Execute()
     {
-        foreach (Param.Row row in Deletables)
+        foreach (PARAM.Row row in Deletables)
         {
-            RemoveIndices.Add(Param.IndexOfRow(row));
-            Param.RemoveRowAt(RemoveIndices.Last());
+            RemoveIndices.Add(Param.Rows.IndexOf(row));
+            Param.Rows.RemoveAt(RemoveIndices.Last());
         }
 
         if (SetSelection)
@@ -291,7 +291,7 @@ public class DeleteParamsAction : EditorAction
     {
         for (var i = Deletables.Count() - 1; i >= 0; i--)
         {
-            Param.InsertRow(RemoveIndices[i], Deletables[i]);
+            Param.Rows.Insert(RemoveIndices[i], Deletables[i]);
         }
 
         if (SetSelection)

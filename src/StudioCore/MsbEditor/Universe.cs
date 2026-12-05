@@ -1,5 +1,4 @@
-﻿using Andre.Formats;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using SoulsFormats;
 using StudioCore.ParamEditor;
 using StudioCore.Resource;
@@ -458,15 +457,15 @@ public class Universe
 
     public void LoadDS2Generators(string mapid, Map map)
     {
-        Dictionary<long, Param.Row> registParams = new();
+        Dictionary<long, PARAM.Row> registParams = new();
         Dictionary<long, MergedParamRow> generatorParams = new();
         Dictionary<long, Entity> generatorObjs = new();
-        Dictionary<long, Param.Row> eventParams = new();
-        Dictionary<long, Param.Row> eventLocationParams = new();
-        Dictionary<long, Param.Row> objectInstanceParams = new();
+        Dictionary<long, PARAM.Row> eventParams = new();
+        Dictionary<long, PARAM.Row> eventLocationParams = new();
+        Dictionary<long, PARAM.Row> objectInstanceParams = new();
 
-        Param regparam = ParamBank.PrimaryBank.Params[$"generatorregistparam_{mapid}"];
-        foreach (Param.Row row in regparam.Rows)
+        PARAM regparam = ParamBank.PrimaryBank.Params[$"generatorregistparam_{mapid}"];
+        foreach (PARAM.Row row in regparam.Rows)
         {
             if (string.IsNullOrEmpty(row.Name))
             {
@@ -479,8 +478,8 @@ public class Universe
             map.AddObject(obj);
         }
 
-        Param locparam = ParamBank.PrimaryBank.Params[$"generatorlocation_{mapid}"];
-        foreach (Param.Row row in locparam.Rows)
+        PARAM locparam = ParamBank.PrimaryBank.Params[$"generatorlocation_{mapid}"];
+        foreach (PARAM.Row row in locparam.Rows)
         {
             if (string.IsNullOrEmpty(row.Name))
             {
@@ -499,8 +498,8 @@ public class Universe
         }
 
         HashSet<AssetDescription> chrsToLoad = new();
-        Param genparam = ParamBank.PrimaryBank.Params[$"generatorparam_{mapid}"];
-        foreach (Param.Row row in genparam.Rows)
+        PARAM genparam = ParamBank.PrimaryBank.Params[$"generatorparam_{mapid}"];
+        foreach (PARAM.Row row in genparam.Rows)
         {
             if (row.Name == null || row.Name == "")
             {
@@ -521,12 +520,12 @@ public class Universe
                 map.AddObject(obj);
             }
 
-            var registid = (uint)row.GetCellHandleOrThrow("GeneratorRegistParam").Value;
+            var registid = (uint)row["GeneratorRegistParam"].Value;
             if (registParams.ContainsKey(registid))
             {
-                Param.Row regist = registParams[registid];
+                PARAM.Row regist = registParams[registid];
                 var chrid = ParamBank.PrimaryBank.GetChrIDForEnemy(
-                    (int)regist.GetCellHandleOrThrow("EnemyParamID").Value);
+                    (int)regist["EnemyParamID"].Value);
                 if (chrid != null)
                 {
                     AssetDescription asset = Locator.AssetLocator.GetChrModel($@"c{chrid}");
@@ -545,8 +544,8 @@ public class Universe
             }
         }
 
-        Param evtparam = ParamBank.PrimaryBank.Params[$"eventparam_{mapid}"];
-        foreach (Param.Row row in evtparam.Rows)
+        PARAM evtparam = ParamBank.PrimaryBank.Params[$"eventparam_{mapid}"];
+        foreach (PARAM.Row row in evtparam.Rows)
         {
             if (string.IsNullOrEmpty(row.Name))
             {
@@ -559,8 +558,8 @@ public class Universe
             map.AddObject(obj);
         }
 
-        Param evtlparam = ParamBank.PrimaryBank.Params[$"eventlocation_{mapid}"];
-        foreach (Param.Row row in evtlparam.Rows)
+        PARAM evtlparam = ParamBank.PrimaryBank.Params[$"eventlocation_{mapid}"];
+        foreach (PARAM.Row row in evtlparam.Rows)
         {
             if (string.IsNullOrEmpty(row.Name))
             {
@@ -581,8 +580,8 @@ public class Universe
             mesh.SetSelectable(obj);
         }
 
-        Param objparam = ParamBank.PrimaryBank.Params[$"mapobjectinstanceparam_{mapid}"];
-        foreach (Param.Row row in objparam.Rows)
+        PARAM objparam = ParamBank.PrimaryBank.Params[$"mapobjectinstanceparam_{mapid}"];
+        foreach (PARAM.Row row in objparam.Rows)
         {
             if (string.IsNullOrEmpty(row.Name))
             {
@@ -1131,47 +1130,47 @@ public class Universe
         // Load all the params
         AssetDescription regparamad = Locator.AssetLocator.GetDS2GeneratorRegistParam(map.Name);
         AssetDescription regparamadw = Locator.AssetLocator.GetDS2GeneratorRegistParam(map.Name, true);
-        Param regparam = Param.Read(regparamad.AssetPath);
+        PARAM regparam = PARAM.Read(regparamad.AssetPath);
         PARAMDEF reglayout = Locator.AssetLocator.GetParamdefForParam(regparam.ParamType);
         regparam.ApplyParamdef(reglayout);
 
         AssetDescription locparamad = Locator.AssetLocator.GetDS2GeneratorLocationParam(map.Name);
         AssetDescription locparamadw = Locator.AssetLocator.GetDS2GeneratorLocationParam(map.Name, true);
-        Param locparam = Param.Read(locparamad.AssetPath);
+        PARAM locparam = PARAM.Read(locparamad.AssetPath);
         PARAMDEF loclayout = Locator.AssetLocator.GetParamdefForParam(locparam.ParamType);
         locparam.ApplyParamdef(loclayout);
 
         AssetDescription genparamad = Locator.AssetLocator.GetDS2GeneratorParam(map.Name);
         AssetDescription genparamadw = Locator.AssetLocator.GetDS2GeneratorParam(map.Name, true);
-        Param genparam = Param.Read(genparamad.AssetPath);
+        PARAM genparam = PARAM.Read(genparamad.AssetPath);
         PARAMDEF genlayout = Locator.AssetLocator.GetParamdefForParam(genparam.ParamType);
         genparam.ApplyParamdef(genlayout);
 
         AssetDescription evtparamad = Locator.AssetLocator.GetDS2EventParam(map.Name);
         AssetDescription evtparamadw = Locator.AssetLocator.GetDS2EventParam(map.Name, true);
-        Param evtparam = Param.Read(evtparamad.AssetPath);
+        PARAM evtparam = PARAM.Read(evtparamad.AssetPath);
         PARAMDEF evtlayout = Locator.AssetLocator.GetParamdefForParam(evtparam.ParamType);
         evtparam.ApplyParamdef(evtlayout);
 
         AssetDescription evtlparamad = Locator.AssetLocator.GetDS2EventLocationParam(map.Name);
         AssetDescription evtlparamadw = Locator.AssetLocator.GetDS2EventLocationParam(map.Name, true);
-        Param evtlparam = Param.Read(evtlparamad.AssetPath);
+        PARAM evtlparam = PARAM.Read(evtlparamad.AssetPath);
         PARAMDEF evtllayout = Locator.AssetLocator.GetParamdefForParam(evtlparam.ParamType);
         evtlparam.ApplyParamdef(evtllayout);
 
         AssetDescription objparamad = Locator.AssetLocator.GetDS2ObjInstanceParam(map.Name);
         AssetDescription objparamadw = Locator.AssetLocator.GetDS2ObjInstanceParam(map.Name, true);
-        Param objparam = Param.Read(objparamad.AssetPath);
+        PARAM objparam = PARAM.Read(objparamad.AssetPath);
         PARAMDEF objlayout = Locator.AssetLocator.GetParamdefForParam(objparam.ParamType);
         objparam.ApplyParamdef(objlayout);
 
         // Clear them out
-        regparam.ClearRows();
-        locparam.ClearRows();
-        genparam.ClearRows();
-        evtparam.ClearRows();
-        evtlparam.ClearRows();
-        objparam.ClearRows();
+        regparam.Rows.Clear();
+        locparam.Rows.Clear();
+        genparam.Rows.Clear();
+        evtparam.Rows.Clear();
+        evtlparam.Rows.Clear();
+        objparam.Rows.Clear();
 
         // Serialize objects
         if (!map.SerializeDS2Generators(locparam, genparam))
@@ -1324,40 +1323,38 @@ public class Universe
         File.Move(objparamadw.AssetPath + ".temp", objparamadw.AssetPath);
     }
 
-    private DCX.Type GetCompressionType()
+    private DCX.CompressionInfo GetCompressionInfo()
     {
         if (Locator.AssetLocator.Type == GameType.DarkSoulsIII)
         {
-            return DCX.Type.DCX_DFLT_10000_44_9;
+            return new DCX.DcxDfltCompressionInfo(DCX.DfltCompressionPreset.DCX_DFLT_10000_44_9);
         }
-
         if (Locator.AssetLocator.Type == GameType.EldenRing)
         {
-            return DCX.Type.DCX_DFLT_10000_44_9;
+            return new DCX.DcxDfltCompressionInfo(DCX.DfltCompressionPreset.DCX_DFLT_10000_44_9);
         }
-
         if (Locator.AssetLocator.Type == GameType.ArmoredCoreVI)
         {
-            return DCX.Type.DCX_DFLT_10000_44_9;
+            return new DCX.DcxDfltCompressionInfo(DCX.DfltCompressionPreset.DCX_DFLT_10000_44_9);
         }
-        else if (Locator.AssetLocator.Type == GameType.DarkSoulsIISOTFS)
+        if (Locator.AssetLocator.Type == GameType.DarkSoulsIISOTFS)
         {
-            return DCX.Type.None;
+            return new DCX.NoCompressionInfo();
         }
-        else if (Locator.AssetLocator.Type == GameType.Sekiro)
+        if (Locator.AssetLocator.Type == GameType.Sekiro)
         {
-            return DCX.Type.DCX_DFLT_10000_44_9;
+            return new DCX.DcxDfltCompressionInfo(DCX.DfltCompressionPreset.DCX_DFLT_10000_44_9);
         }
-        else if (Locator.AssetLocator.Type == GameType.Bloodborne)
+        if (Locator.AssetLocator.Type == GameType.Bloodborne)
         {
-            return DCX.Type.DCX_DFLT_10000_44_9;
+            return new DCX.DcxDfltCompressionInfo(DCX.DfltCompressionPreset.DCX_DFLT_10000_44_9);
         }
-        else if (Locator.AssetLocator.Type == GameType.DemonsSouls)
+        if (Locator.AssetLocator.Type == GameType.DemonsSouls)
         {
-            return DCX.Type.None;
+            return new DCX.NoCompressionInfo();
         }
 
-        return DCX.Type.None;
+        return new DCX.NoCompressionInfo();
     }
 
     /// <summary>
@@ -1367,7 +1364,7 @@ public class Universe
     {
         List<AssetDescription> BTLs = Locator.AssetLocator.GetMapBTLs(map.Name);
         List<AssetDescription> BTLs_w = Locator.AssetLocator.GetMapBTLs(map.Name, true);
-        DCX.Type compressionType = GetCompressionType();
+        DCX.Type compressionType = GetCompressionInfo();
         if (Locator.AssetLocator.Type == GameType.DarkSoulsIISOTFS)
         {
             for (var i = 0; i < BTLs.Count; i++)
@@ -1424,7 +1421,7 @@ public class Universe
             AssetDescription ad = Locator.AssetLocator.GetMapMSB(map.Name);
             AssetDescription adw = Locator.AssetLocator.GetMapMSB(map.Name, true);
             IMsb msb;
-            DCX.Type compressionType = GetCompressionType();
+            DCX.CompressionInfo compression = GetCompressionInfo();
             if (Locator.AssetLocator.Type == GameType.DarkSoulsIII)
             {
                 MSB3 prev = MSB3.Read(ad.AssetPath);
@@ -1514,7 +1511,7 @@ public class Universe
                 File.Delete(mapPath + ".temp");
             }
 
-            msb.Write(mapPath + ".temp", compressionType);
+            msb.Write(mapPath + ".temp", compression);
 
             // Make a copy of the previous map
             if (File.Exists(mapPath))

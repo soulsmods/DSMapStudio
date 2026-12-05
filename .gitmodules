@@ -1,6 +1,3 @@
-[submodule "MeowDSIO"]
-	path = MeowDSIO
-	url = https://github.com/Meowmaritus/MeowDSIO
-[submodule "SoulsFormats"]
-	path = SoulsFormats
-	url = https://github.com/Meowmaritus/SoulsFormats
+[submodule "src/Andre/SoulsFormatsNEXT"]
+	path = src/Andre/SoulsFormatsNEXT
+	url = https://github.com/soulsmods/SoulsFormatsNEXT

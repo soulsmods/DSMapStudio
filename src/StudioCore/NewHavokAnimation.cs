@@ -1,4 +1,5 @@
-﻿using SoulsFormats;
+﻿using HKX2;
+using SoulsFormats;
 using System;
 using System.Collections.Generic;
 using System.Numerics;

@@ -14,7 +14,7 @@ namespace HKX2ReadWrite
             var hkxpath = args[0];
             using var file = MemoryMappedFile.CreateFromFile(hkxpath, FileMode.Open, null, 0, MemoryMappedFileAccess.Read);
             using var accessor = file.CreateMemoryAccessor(0, 0, MemoryMappedFileAccess.Read);
-            BinaryReaderEx br = new BinaryReaderEx(false, accessor.Memory);
+            BinaryReaderEx br = new BinaryReaderEx(false, accessor.Memory.ToArray());
             var des = new HKX2.PackFileDeserializer();
             var root = (hkRootLevelContainer)des.Deserialize(br);
 

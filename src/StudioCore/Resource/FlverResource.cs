@@ -62,7 +62,7 @@ public class FlverResource : IResource, IDisposable
 
     public BoundingBox Bounds { get; set; }
 
-    public List<FLVER.Bone> Bones { get; private set; }
+    public List<Node> Nodes { get; private set; }
     private List<FlverBone> FBones { get; set; }
     private List<Matrix4x4> BoneTransforms { get; set; }
 
@@ -73,7 +73,7 @@ public class FlverResource : IResource, IDisposable
         bool ret;
         if (type == GameType.DemonsSouls)
         {
-            FlverDeS = FLVER0.Read(bytes);
+            FlverDeS = FLVER0.Read(bytes.ToArray());
             ret = LoadInternalDeS(al, type);
         }
         else
@@ -81,17 +81,16 @@ public class FlverResource : IResource, IDisposable
             if (al == AccessLevel.AccessGPUOptimizedOnly && type != GameType.DarkSoulsRemastered &&
                 type != GameType.DarkSoulsPTDE)
             {
-                BinaryReaderEx br = new(false, bytes);
-                DCX.Type ctype;
-                br = SFUtil.GetDecompressedBR(br, out ctype);
+                BinaryReaderEx br = new(false, bytes.ToArray());
+                br = SFUtil.GetDecompressedBinaryReader(br, out _);
                 ret = LoadInternalFast(br, type);
             }
             else
             {
-                FlverCache? cache = al == AccessLevel.AccessGPUOptimizedOnly ? GetCache() : null;
-                Flver = FLVER2.Read(bytes, cache);
+                // FlverCache? cache = al == AccessLevel.AccessGPUOptimizedOnly ? GetCache() : null;
+                Flver = FLVER2.Read(bytes.ToArray());
                 ret = LoadInternal(al, type);
-                ReleaseCache(cache);
+                // ReleaseCache(cache);
             }
         }
 
@@ -1516,9 +1515,9 @@ public class FlverResource : IResource, IDisposable
             {
                 dest.Material.SetNormalWBoneTransform();
             }
-            else if (mesh.DefaultBoneIndex != -1 && mesh.DefaultBoneIndex < Bones.Count)
+            else if (mesh.DefaultBoneIndex != -1 && mesh.DefaultBoneIndex < Nodes.Count)
             {
-                dest.LocalTransform = Utils.GetBoneObjectMatrix(Bones[mesh.DefaultBoneIndex], Bones);
+                dest.LocalTransform = Utils.GetBoneObjectMatrix(Nodes[mesh.DefaultBoneIndex], Nodes);
             }
         }
 
@@ -1747,12 +1746,12 @@ public class FlverResource : IResource, IDisposable
             GPUMeshes = new FlverSubmesh[FlverDeS.Meshes.Count()];
             GPUMaterials = new FlverMaterial[FlverDeS.Materials.Count()];
             Bounds = new BoundingBox();
-            Bones = FlverDeS.Bones;
+            Nodes = FlverDeS.Bones;
             BoneTransforms = new List<Matrix4x4>();
-            for (var i = 0; i < Bones.Count; i++)
+            for (var i = 0; i < Nodes.Count; i++)
             {
                 //BoneTransforms.Add(FlverDeS.ComputeBoneWorldMatrix(i));
-                BoneTransforms.Add(Bones[i].ComputeLocalTransform());
+                BoneTransforms.Add(Nodes[i].ComputeLocalTransform());
             }
 
             for (var i = 0; i < FlverDeS.Materials.Count(); i++)
@@ -1795,7 +1794,7 @@ public class FlverResource : IResource, IDisposable
             GPUMeshes = new FlverSubmesh[Flver.Meshes.Count()];
             GPUMaterials = new FlverMaterial[Flver.Materials.Count()];
             Bounds = new BoundingBox();
-            Bones = Flver.Bones;
+            Nodes = Flver.Bones;
 
             for (var i = 0; i < Flver.Materials.Count(); i++)
             {
@@ -1819,11 +1818,11 @@ public class FlverResource : IResource, IDisposable
 
             if (GPUMeshes.Any(e => e.UseNormalWBoneTransform))
             {
-                StaticBoneBuffer = Renderer.BoneBufferAllocator.Allocate(64 * (uint)Bones.Count, 64);
-                var tbones = new Matrix4x4[Bones.Count];
-                for (var i = 0; i < Bones.Count; i++)
+                StaticBoneBuffer = Renderer.BoneBufferAllocator.Allocate(64 * (uint)Nodes.Count, 64);
+                var tbones = new Matrix4x4[Nodes.Count];
+                for (var i = 0; i < Nodes.Count; i++)
                 {
-                    tbones[i] = Utils.GetBoneObjectMatrix(Bones[i], Bones);
+                    tbones[i] = Utils.GetBoneObjectMatrix(Nodes[i], Nodes);
                 }
 
                 Renderer.AddBackgroundUploadTask((d, cl) =>

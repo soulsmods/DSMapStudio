@@ -1,5 +1,4 @@
-﻿using Andre.Formats;
-using static Andre.Native.ImGuiBindings;
+﻿using static Andre.Native.ImGuiBindings;
 using Microsoft.Extensions.Logging;
 using ProcessMemoryUtilities.Managed;
 using ProcessMemoryUtilities.Native;
@@ -139,7 +138,7 @@ internal class ParamReloader
         }
     }
 
-    public static void GiveItemMenu(AssetLocator loc, List<Param.Row> rowsToGib, string param)
+    public static void GiveItemMenu(AssetLocator loc, List<PARAM.Row> rowsToGib, string param)
     {
         GameOffsets offsets = GetGameOffsets(loc);
 
@@ -185,7 +184,7 @@ internal class ParamReloader
         ImGui.Unindent();
     }
 
-    private static void GiveItem(GameOffsets offsets, List<Param.Row> rowsToGib, string studioParamType,
+    private static void GiveItem(GameOffsets offsets, List<PARAM.Row> rowsToGib, string studioParamType,
         int itemQuantityReceived, int upgradeLevelItemToGive = 0)
     {
         if (rowsToGib.Any())
@@ -203,14 +202,14 @@ internal class ParamReloader
         }
     }
 
-    private static void WriteMemoryPARAM(GameOffsets offsets, Param param, int paramOffset,
+    private static void WriteMemoryPARAM(GameOffsets offsets, PARAM param, int paramOffset,
         SoulsMemoryHandler memoryHandler, nint soloParamRepositoryPtr)
     {
             var BasePtr = memoryHandler.GetParamPtr(soloParamRepositoryPtr, offsets, paramOffset);
             WriteMemoryPARAM(offsets, param, BasePtr, memoryHandler);
     }
 
-    private static void WriteMemoryPARAM(GameOffsets offsets, Param param, IntPtr BasePtr,
+    private static void WriteMemoryPARAM(GameOffsets offsets, PARAM param, IntPtr BasePtr,
         SoulsMemoryHandler memoryHandler)
     {
         var BaseDataPtr = memoryHandler.GetToRowPtr(offsets, BasePtr);
@@ -228,7 +227,7 @@ internal class ParamReloader
         var rowPtr = 0;
 
         // Track how many times this ID has been defined for the purposes of handing dupe ID row names.
-        Dictionary<int, Queue<Param.Row>> rowDictionary = GetRowQueueDictionary(param);
+        Dictionary<int, Queue<PARAM.Row>> rowDictionary = GetRowQueueDictionary(param);
 
         for (var i = 0; i < RowCount; i++)
         {
@@ -244,8 +243,8 @@ internal class ParamReloader
 
             BaseDataPtr += offsets.rowHeaderSize;
 
-            if (rowDictionary.TryGetValue(RowId, out Queue<Param.Row> queue)
-                && queue.TryDequeue(out Param.Row row))
+            if (rowDictionary.TryGetValue(RowId, out Queue<PARAM.Row> queue)
+                && queue.TryDequeue(out PARAM.Row row))
             {
                 WriteMemoryRow(row, DataSectionPtr, memoryHandler);
             }
@@ -257,20 +256,20 @@ internal class ParamReloader
         }
     }
 
-    private static void WriteMemoryRow(Param.Row row, IntPtr RowDataSectionPtr, SoulsMemoryHandler memoryHandler)
+    private static void WriteMemoryRow(PARAM.Row row, IntPtr RowDataSectionPtr, SoulsMemoryHandler memoryHandler)
     {
         var offset = 0;
         var bitFieldPos = 0;
         BitArray bits = null;
 
-        foreach (Param.Column cell in row.Columns)
+        foreach (PARAM.Column cell in row.Columns)
         {
             offset += WriteMemoryCell(row[cell], RowDataSectionPtr + offset, ref bitFieldPos, ref bits,
                 memoryHandler);
         }
     }
 
-    private static int WriteMemoryCell(Param.Cell cell, IntPtr CellDataPtr, ref int bitFieldPos, ref BitArray bits,
+    private static int WriteMemoryCell(PARAM.Cell cell, IntPtr CellDataPtr, ref int bitFieldPos, ref BitArray bits,
         SoulsMemoryHandler memoryHandler)
     {
         PARAMDEF.DefType displayType = cell.Def.DisplayType;
@@ -433,7 +432,7 @@ internal class ParamReloader
         throw new Exception("Unexpected Field Type");
     }
 
-    private static int WriteBitArray(Param.Cell? cell, IntPtr CellDataPtr, ref int bitFieldPos, ref BitArray bits,
+    private static int WriteBitArray(PARAM.Cell? cell, IntPtr CellDataPtr, ref int bitFieldPos, ref BitArray bits,
         SoulsMemoryHandler memoryHandler, bool flushBits)
     {
         if (!flushBits)
@@ -446,22 +445,22 @@ internal class ParamReloader
             BitArray cellValueBitArray = null;
             if (bits.Count == 8)
             {
-                cellValueBitArray = new BitArray(BitConverter.GetBytes((byte)cell.Value.Value << bitFieldPos));
+                cellValueBitArray = new BitArray(BitConverter.GetBytes((byte)cell.Value << bitFieldPos));
             }
             else if (bits.Count == 16)
             {
-                cellValueBitArray = new BitArray(BitConverter.GetBytes((ushort)cell.Value.Value << bitFieldPos));
+                cellValueBitArray = new BitArray(BitConverter.GetBytes((ushort)cell.Value << bitFieldPos));
             }
             else if (bits.Count == 32)
             {
-                cellValueBitArray = new BitArray(BitConverter.GetBytes((uint)cell.Value.Value << bitFieldPos));
+                cellValueBitArray = new BitArray(BitConverter.GetBytes((uint)cell.Value << bitFieldPos));
             }
             else
             {
                 throw new Exception("Unknown bitfield length");
             }
 
-            for (var i = 0; i < cell.Value.Def.BitSize; i++)
+            for (var i = 0; i < cell.BitSize; i++)
             {
                 bits.Set(bitFieldPos, cellValueBitArray[bitFieldPos]);
                 bitFieldPos++;
@@ -546,9 +545,9 @@ internal class ParamReloader
     /// <summary>
     /// Returns dictionary of Row ID keys corresponding with Queue of rows, for the purpose of handling duplicate row IDs.
     /// </summary>
-    private static Dictionary<int, Queue<Param.Row>> GetRowQueueDictionary(Param param)
+    private static Dictionary<int, Queue<PARAM.Row>> GetRowQueueDictionary(PARAM param)
     {
-        Dictionary<int, Queue<Param.Row>> rows = new();
+        Dictionary<int, Queue<PARAM.Row>> rows = new();
 
         foreach (var row in param.Rows)
         {
@@ -943,7 +942,7 @@ public class SoulsMemoryHandler
         ExecuteBufferFunction(buffer, chrNameBytes);
     }
 
-    internal void PlayerItemGive(GameOffsets offsets, List<Param.Row> rows, string paramDefParamType,
+    internal void PlayerItemGive(GameOffsets offsets, List<PARAM.Row> rows, string paramDefParamType,
         int itemQuantityReceived = 1, int itemDurabilityReceived = -1, int upgradeLevelItemToGive = 0)
     {
         //Thanks Church Guard for providing the foundation of this.
@@ -962,7 +961,7 @@ public class SoulsMemoryHandler
             //Items to give amount
             intListProcessing.Add(rows.Count());
 
-            foreach (Param.Row row in rows)
+            foreach (PARAM.Row row in rows)
             {
                 intListProcessing.Add(row.ID + paramOffset + upgradeLevelItemToGive);
                 intListProcessing.Add(itemQuantityReceived);

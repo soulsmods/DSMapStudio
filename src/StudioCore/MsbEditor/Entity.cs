@@ -1,5 +1,4 @@
-﻿using Andre.Formats;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using SoulsFormats;
 using StudioCore.Scene;
 using StudioCore.Utilities;
@@ -316,9 +315,9 @@ public class Entity : ISelectable, IDisposable
             return null;
         }
 
-        if (WrappedObject is Param.Row row)
+        if (WrappedObject is PARAM.Row row)
         {
-            Param.Column pp = row.Columns.FirstOrDefault(cell => cell.Def.InternalName == prop);
+            PARAM.Column pp = row.Columns.FirstOrDefault(cell => cell.Def.InternalName == prop);
             if (pp != null)
             {
                 return pp.GetValue(row);
@@ -326,7 +325,7 @@ public class Entity : ISelectable, IDisposable
         }
         else if (WrappedObject is MergedParamRow mrow)
         {
-            Param.Cell? pp = mrow[prop];
+            PARAM.Cell? pp = mrow[prop];
             if (pp != null)
             {
                 return pp.Value.Value;
@@ -350,7 +349,7 @@ public class Entity : ISelectable, IDisposable
             return false;
         }
 
-        if (WrappedObject is Param.Row row || WrappedObject is MergedParamRow mrow)
+        if (WrappedObject is PARAM.Row row || WrappedObject is MergedParamRow mrow)
         {
             return false;
         }
@@ -365,7 +364,7 @@ public class Entity : ISelectable, IDisposable
             return false;
         }
 
-        if (WrappedObject is Param.Row row || WrappedObject is MergedParamRow mrow)
+        if (WrappedObject is PARAM.Row row || WrappedObject is MergedParamRow mrow)
         {
             return false;
         }
@@ -380,9 +379,9 @@ public class Entity : ISelectable, IDisposable
             return default;
         }
 
-        if (WrappedObject is Param.Row row)
+        if (WrappedObject is PARAM.Row row)
         {
-            Param.Column pp = row.Columns.FirstOrDefault(cell => cell.Def.InternalName == prop);
+            PARAM.Column pp = row.Columns.FirstOrDefault(cell => cell.Def.InternalName == prop);
             if (pp != null)
             {
                 return (T)pp.GetValue(row);
@@ -390,7 +389,7 @@ public class Entity : ISelectable, IDisposable
         }
         else if (WrappedObject is MergedParamRow mrow)
         {
-            Param.Cell? pp = mrow[prop];
+            PARAM.Cell? pp = mrow[prop];
             if (pp != null)
             {
                 return (T)pp.Value.Value;
@@ -413,9 +412,9 @@ public class Entity : ISelectable, IDisposable
             return null;
         }
 
-        if (WrappedObject is Param.Row row)
+        if (WrappedObject is PARAM.Row row)
         {
-            Param.Cell? pp = row[prop];
+            PARAM.Cell? pp = row[prop];
             if (pp != null)
             {
                 return pp.GetType().GetProperty("Value",
@@ -424,7 +423,7 @@ public class Entity : ISelectable, IDisposable
         }
         else if (WrappedObject is MergedParamRow mrow)
         {
-            Param.Cell? pp = mrow[prop];
+            PARAM.Cell? pp = mrow[prop];
             if (pp != null)
             {
                 return pp.GetType().GetProperty("Value",
@@ -449,9 +448,9 @@ public class Entity : ISelectable, IDisposable
             return null;
         }
 
-        if (WrappedObject is Param.Row row)
+        if (WrappedObject is PARAM.Row row)
         {
-            Param.Cell? pp = row[prop];
+            PARAM.Cell? pp = row[prop];
             if (pp != null)
             {
                 PropertyInfo pprop = pp.GetType().GetProperty("Value");
@@ -461,7 +460,7 @@ public class Entity : ISelectable, IDisposable
 
         if (WrappedObject is MergedParamRow mrow)
         {
-            Param.Cell? pp = mrow[prop];
+            PARAM.Cell? pp = mrow[prop];
             if (pp != null)
             {
                 PropertyInfo pprop = pp.GetType().GetProperty("Value");

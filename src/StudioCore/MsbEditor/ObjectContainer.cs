@@ -1,5 +1,4 @@
-﻿using Andre.Formats;
-using SoulsFormats;
+﻿using SoulsFormats;
 using StudioCore.Platform;
 using StudioCore.Scene;
 using System;
@@ -143,24 +142,24 @@ public class ObjectContainer
         Objects.Add(bonesNode);
         RootObject.AddChild(bonesNode);
         var boneEntList = new List<TransformableNamedEntity>();
-        for (var i = 0; i < flver.Bones.Count; i++)
+        for (var i = 0; i < flver.Nodes.Count; i++)
         {
             var bonenode =
-                new TransformableNamedEntity(this, flver.Bones[i], flver.Bones[i].Name);
+                new TransformableNamedEntity(this, flver.Nodes[i], flver.Nodes[i].Name);
             bonenode.RenderSceneMesh = Universe.GetBoneDrawable(this, bonenode);
             Objects.Add(bonenode);
             boneEntList.Add(bonenode);
         }
 
-        for (var i = 0; i < flver.Bones.Count; i++)
+        for (var i = 0; i < flver.Nodes.Count; i++)
         {
-            if (flver.Bones[i].ParentIndex == -1)
+            if (flver.Nodes[i].ParentIndex == -1)
             {
                 bonesNode.AddChild(boneEntList[i]);
             }
             else
             {
-                boneEntList[flver.Bones[i].ParentIndex].AddChild(boneEntList[i]);
+                boneEntList[flver.Nodes[i].ParentIndex].AddChild(boneEntList[i]);
             }
         }
 
@@ -250,21 +249,21 @@ public class Map : ObjectContainer
             {
                 var t = Transform.Default;
                 t.Position = mo2.Position;
-                t.EulerRotation = new Vector3(0f, Utils.DegToRadians(mo2.RotationY), 0f);
+                t.EulerRotation = new Vector3(0f, Utils.DegToRadians(mo2.Degree), 0f);
                 MapOffset = t;
             }
             else if (p is MSB3.Event.MapOffset mo3)
             {
                 var t = Transform.Default;
                 t.Position = mo3.Position;
-                t.EulerRotation = new Vector3(0f, Utils.DegToRadians(mo3.RotationY), 0f);
+                t.EulerRotation = new Vector3(0f, Utils.DegToRadians(mo3.Degree), 0f);
                 MapOffset = t;
             }
             else if (p is MSBS.Event.MapOffset mo4)
             {
                 var t = Transform.Default;
                 t.Position = mo4.Position;
-                t.EulerRotation = new Vector3(0f, Utils.DegToRadians(mo4.RotationY), 0f);
+                t.EulerRotation = new Vector3(0f, Utils.DegToRadians(mo4.Degree), 0f);
                 MapOffset = t;
             }
 
@@ -887,7 +886,7 @@ public class Map : ObjectContainer
         serializer.Serialize(writer, this);
     }
 
-    public bool SerializeDS2Generators(Param locations, Param generators)
+    public bool SerializeDS2Generators(PARAM locations, PARAM generators)
     {
         HashSet<long> ids = new();
         foreach (Entity o in Objects)
@@ -907,24 +906,23 @@ public class Map : ObjectContainer
                     return false;
                 }
 
-                Param.Row loc = mp.GetRow("generator-loc");
+                PARAM.Row loc = mp.GetRow("generator-loc");
                 if (loc != null)
                 {
                     // Set param positions
-                    var newloc = new Param.Row(loc, locations);
-                    newloc.GetCellHandleOrThrow("PositionX").SetValue(
-                        (float)loc.GetCellHandleOrThrow("PositionX").Value);
-                    newloc.GetCellHandleOrThrow("PositionY").SetValue(
-                        (float)loc.GetCellHandleOrThrow("PositionY").Value);
-                    newloc.GetCellHandleOrThrow("PositionZ").SetValue(
-                        (float)loc.GetCellHandleOrThrow("PositionZ").Value);
+                    var newloc = new PARAM.Row(loc);
+                    newloc["PositionX"].Value = (float)loc["PositionX"].Value;
+                    newloc["PositionY"].SetValue(
+                        (float)loc["PositionY"].Value);
+                    newloc["PositionZ"].SetValue(
+                        (float)loc["PositionZ"].Value);
                     locations.AddRow(newloc);
                 }
 
-                Param.Row gen = mp.GetRow("generator");
+                PARAM.Row gen = mp.GetRow("generator");
                 if (gen != null)
                 {
-                    generators.AddRow(new Param.Row(gen, generators));
+                    generators.AddRow(new PARAM.Row(gen, generators));
                 }
             }
         }
@@ -932,13 +930,13 @@ public class Map : ObjectContainer
         return true;
     }
 
-    public bool SerializeDS2Regist(Param regist)
+    public bool SerializeDS2Regist(PARAM regist)
     {
         HashSet<long> ids = new();
         foreach (Entity o in Objects)
         {
             if (o is MapEntity m && m.Type == MapEntity.MapEntityType.DS2GeneratorRegist &&
-                m.WrappedObject is Param.Row mp)
+                m.WrappedObject is PARAM.Row mp)
             {
                 if (!ids.Contains(mp.ID))
                 {
@@ -952,19 +950,19 @@ public class Map : ObjectContainer
                     return false;
                 }
 
-                regist.AddRow(new Param.Row(mp, regist));
+                regist.AddRow(new PARAM.Row(mp, regist));
             }
         }
 
         return true;
     }
 
-    public bool SerializeDS2Events(Param evs)
+    public bool SerializeDS2Events(PARAM evs)
     {
         HashSet<long> ids = new();
         foreach (Entity o in Objects)
         {
-            if (o is MapEntity m && m.Type == MapEntity.MapEntityType.DS2Event && m.WrappedObject is Param.Row mp)
+            if (o is MapEntity m && m.Type == MapEntity.MapEntityType.DS2Event && m.WrappedObject is PARAM.Row mp)
             {
                 if (!ids.Contains(mp.ID))
                 {
@@ -978,7 +976,7 @@ public class Map : ObjectContainer
                     return false;
                 }
 
-                var newloc = new Param.Row(mp, evs);
+                var newloc = new PARAM.Row(mp, evs);
                 evs.AddRow(newloc);
             }
         }
@@ -986,13 +984,13 @@ public class Map : ObjectContainer
         return true;
     }
 
-    public bool SerializeDS2EventLocations(Param locs)
+    public bool SerializeDS2EventLocations(PARAM locs)
     {
         HashSet<long> ids = new();
         foreach (Entity o in Objects)
         {
             if (o is MapEntity m && m.Type == MapEntity.MapEntityType.DS2EventLocation &&
-                m.WrappedObject is Param.Row mp)
+                m.WrappedObject is PARAM.Row mp)
             {
                 if (!ids.Contains(mp.ID))
                 {
@@ -1007,13 +1005,13 @@ public class Map : ObjectContainer
                 }
 
                 // Set param location positions
-                var newloc = new Param.Row(mp, locs);
-                newloc.GetCellHandleOrThrow("PositionX").SetValue(
-                    (float)mp.GetCellHandleOrThrow("PositionX").Value);
-                newloc.GetCellHandleOrThrow("PositionY").SetValue(
-                    (float)mp.GetCellHandleOrThrow("PositionY").Value);
-                newloc.GetCellHandleOrThrow("PositionZ").SetValue(
-                    (float)mp.GetCellHandleOrThrow("PositionZ").Value);
+                var newloc = new PARAM.Row(mp, locs);
+                newloc["PositionX"].SetValue(
+                    (float)mp["PositionX"].Value);
+                newloc["PositionY"].SetValue(
+                    (float)mp["PositionY"].Value);
+                newloc["PositionZ"].SetValue(
+                    (float)mp["PositionZ"].Value);
                 locs.AddRow(newloc);
             }
         }
@@ -1021,13 +1019,13 @@ public class Map : ObjectContainer
         return true;
     }
 
-    public bool SerializeDS2ObjInstances(Param objs)
+    public bool SerializeDS2ObjInstances(PARAM objs)
     {
         HashSet<long> ids = new();
         foreach (Entity o in Objects)
         {
             if (o is MapEntity m && m.Type == MapEntity.MapEntityType.DS2ObjectInstance &&
-                m.WrappedObject is Param.Row mp)
+                m.WrappedObject is PARAM.Row mp)
             {
                 if (!ids.Contains(mp.ID))
                 {
@@ -1041,7 +1039,7 @@ public class Map : ObjectContainer
                     return false;
                 }
 
-                var newobj = new Param.Row(mp, objs);
+                var newobj = new PARAM.Row(mp, objs);
                 objs.AddRow(newobj);
             }
         }

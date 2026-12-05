@@ -1,6 +1,7 @@
 using static Andre.Native.ImGuiBindings;
 using Microsoft.Win32;
 using SoulsFormats;
+using SoulsFormats.Cryptography;
 using StudioCore.MsbEditor;
 using System;
 using System.Collections.Generic;
@@ -340,15 +341,15 @@ public static class Utils
 
             if (gameType == GameType.DarkSoulsIII && item is BND4 bndDS3)
             {
-                SFUtil.EncryptDS3Regulation(writepath + ".temp", bndDS3);
+                RegulationDecryptor.EncryptDS3Regulation(writepath + ".temp", bndDS3);
             }
             else if (gameType == GameType.EldenRing && item is BND4 bndER)
             {
-                SFUtil.EncryptERRegulation(writepath + ".temp", bndER);
+                RegulationDecryptor.EncryptERRegulation(writepath + ".temp", bndER);
             }
             else if (gameType == GameType.ArmoredCoreVI && item is BND4 bndAC6)
             {
-                SFUtil.EncryptAC6Regulation(writepath + ".temp", bndAC6);
+                RegulationDecryptor.EncryptAC6Regulation(writepath + ".temp", bndAC6);
             }
             else if (item is BXF3 or BXF4)
             {
@@ -358,14 +359,14 @@ public static class Utils
                     bxf3.Write(bhdPath + ".temp", writepath + ".temp");
 
                     // Ugly but until I rethink the binder API we need to dispose it before touching the existing files
-                    bxf3.Dispose();
+                    // bxf3.Dispose();
                 }
                 else if (item is BXF4 bxf4)
                 {
                     bxf4.Write(bhdPath + ".temp", writepath + ".temp");
 
                     // Ugly but until I rethink the binder API we need to dispose it before touching the existing files
-                    bxf4.Dispose();
+                    // bxf4.Dispose();
                 }
 
                 if (File.Exists(writepath))
@@ -788,16 +789,16 @@ public static class Utils
         return new float[] { -1, 1, 0, 0, 1, 1, 1, 0, 1, -1, 1, 1, -1, -1, 0, 1 };
     }
 
-    public static Matrix4x4 GetBoneObjectMatrix(FLVER.Bone bone, List<FLVER.Bone> bones)
+    public static Matrix4x4 GetBoneObjectMatrix(FLVER.Node node, List<FLVER.Node> nodes)
     {
         Matrix4x4 res = Matrix4x4.Identity;
-        FLVER.Bone parentBone = bone;
+        FLVER.Node parentBone = node;
         do
         {
             res *= parentBone.ComputeLocalTransform();
             if (parentBone.ParentIndex >= 0)
             {
-                parentBone = bones[parentBone.ParentIndex];
+                parentBone = nodes[parentBone.ParentIndex];
             }
             else
             {

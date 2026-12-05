@@ -1,4 +1,4 @@
-﻿using Andre.Formats;
+﻿using SoulsFormats;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,17 +11,17 @@ namespace StudioCore.MsbEditor;
 /// </summary>
 public class MergedParamRow
 {
-    private readonly Dictionary<string, Param.Row> RowMap = new();
+    private readonly Dictionary<string, PARAM.Row> RowMap = new();
 
-    private readonly List<Param.Row> Rows = new();
+    private readonly List<PARAM.Row> Rows = new();
 
     public MergedParamRow() { }
 
     public MergedParamRow(MergedParamRow clone)
     {
-        foreach (KeyValuePair<string, Param.Row> entry in clone.RowMap)
+        foreach (KeyValuePair<string, PARAM.Row> entry in clone.RowMap)
         {
-            var n = new Param.Row(entry.Value);
+            var n = new PARAM.Row(entry.Value);
             RowMap.Add(entry.Key, n);
             Rows.Add(n);
         }
@@ -32,7 +32,7 @@ public class MergedParamRow
         get => Rows.Count > 0 ? Rows[0].ID : -1;
         set
         {
-            foreach (Param.Row r in Rows)
+            foreach (PARAM.Row r in Rows)
             {
                 r.ID = value;
             }
@@ -44,19 +44,19 @@ public class MergedParamRow
         get => Rows.Count > 0 ? Rows[0].Name : null;
         set
         {
-            foreach (Param.Row r in Rows)
+            foreach (PARAM.Row r in Rows)
             {
                 r.Name = value;
             }
         }
     }
 
-    public List<Param.Cell> CellHandles
+    public List<PARAM.Cell> CellHandles
     {
         get
         {
-            var ret = new List<Param.Cell>();
-            foreach (Param.Row r in Rows)
+            var ret = new List<PARAM.Cell>();
+            foreach (PARAM.Row r in Rows)
             {
                 ret.AddRange(r.Cells);
             }
@@ -65,13 +65,13 @@ public class MergedParamRow
         }
     }
 
-    public Param.Cell? this[string name]
+    public PARAM.Cell? this[string name]
     {
         get
         {
-            foreach (Param.Row r in Rows)
+            foreach (PARAM.Row r in Rows)
             {
-                if (r.Columns.FirstOrDefault(cell => cell.Def.InternalName == name) != null)
+                if (r.Cells.FirstOrDefault(cell => cell.Def.InternalName == name) != null)
                 {
                     return r[name];
                 }
@@ -81,7 +81,7 @@ public class MergedParamRow
         }
     }
 
-    public void AddRow(string key, Param.Row row)
+    public void AddRow(string key, PARAM.Row row)
     {
         if (Rows.Count > 0 && row.ID != Rows[0].ID)
         {
@@ -92,7 +92,7 @@ public class MergedParamRow
         Rows.Add(row);
     }
 
-    public Param.Row GetRow(string key)
+    public PARAM.Row GetRow(string key)
     {
         if (RowMap.ContainsKey(key))
         {

@@ -1,4 +1,5 @@
-﻿using SoulsFormats;
+﻿using HKX2;
+using SoulsFormats;
 using StudioCore.DebugPrimitives;
 using System;
 using System.Collections.Generic;
@@ -19,7 +20,7 @@ public class NewAnimSkeleton
 
     public Matrix4x4[] ShaderMatrices = new Matrix4x4[1024];
 
-    public NewAnimSkeleton(List<FLVER.Bone> flverBones)
+    public NewAnimSkeleton(List<FLVER.Node> flverBones)
     {
         var childCounts = new int[flverBones.Count];
 
@@ -41,10 +42,10 @@ public class NewAnimSkeleton
             FlverSkeleton[i].Length = Math.Max(0.1f,
                 (flverBones[i].BoundingBoxMax.Z - flverBones[i].BoundingBoxMin.Z) * 0.8f);
 
-            if (childCounts[i] == 1 && flverBones[i].ChildIndex >= 0)
+            if (childCounts[i] == 1 && flverBones[i].FirstChildIndex >= 0)
             {
                 Vector3 parentChildDifference = Vector3.Transform(Vector3.Zero,
-                                                    FlverSkeleton[flverBones[i].ChildIndex].ReferenceMatrix) -
+                                                    FlverSkeleton[flverBones[i].FirstChildIndex].ReferenceMatrix) -
                                                 Vector3.Transform(Vector3.Zero, FlverSkeleton[i].ReferenceMatrix);
 
                 Vector3 parentChildDirection = Vector3.Normalize(parentChildDifference);
@@ -193,11 +194,11 @@ public class NewAnimSkeleton
         public string Name;
         public Matrix4x4 ReferenceMatrix = Matrix4x4.Identity;
 
-        public FlverBoneInfo(FLVER.Bone bone, List<FLVER.Bone> boneList)
+        public FlverBoneInfo(FLVER.Node node, List<FLVER.Node> boneList)
         {
-            Matrix4x4 GetBoneMatrix(FLVER.Bone b)
+            Matrix4x4 GetBoneMatrix(FLVER.Node n)
             {
-                FLVER.Bone parentBone = b;
+                FLVER.Node parentBone = n;
 
                 Matrix4x4 result = Matrix4x4.Identity;
 
@@ -207,8 +208,8 @@ public class NewAnimSkeleton
                     result *= Matrix4x4.CreateRotationX(parentBone.Rotation.X);
                     result *= Matrix4x4.CreateRotationZ(parentBone.Rotation.Z);
                     result *= Matrix4x4.CreateRotationY(parentBone.Rotation.Y);
-                    result *= Matrix4x4.CreateTranslation(parentBone.Position.X, parentBone.Position.Y,
-                        parentBone.Position.Z);
+                    result *= Matrix4x4.CreateTranslation(parentBone.Translation.X, parentBone.Translation.Y,
+                        parentBone.Translation.Z);
 
                     if (parentBone.ParentIndex >= 0)
                     {
@@ -223,11 +224,11 @@ public class NewAnimSkeleton
                 return result;
             }
 
-            ReferenceMatrix = GetBoneMatrix(bone);
-            Name = bone.Name;
+            ReferenceMatrix = GetBoneMatrix(node);
+            Name = node.Name;
 
-            if (bone.Unk3C == 0)
-            {
+            // if (node.Unk3C == 0)
+            // {
                 //BonePrim = new DbgPrimWireBone(bone.Name, new Transform(ReferenceMatrix), DBG.COLOR_FLVER_BONE)
                 //{
                 //    Category = DbgPrimCategory.FlverBone,
@@ -240,7 +241,7 @@ public class NewAnimSkeleton
                 {
                     Category = DbgPrimCategory.FlverBoneBoundingBox,
                 };*/
-            }
+            // }
         }
 
         public void DrawPrim(Matrix4x4 world)

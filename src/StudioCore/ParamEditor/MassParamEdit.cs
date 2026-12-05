@@ -1,5 +1,5 @@
 #nullable enable
-using Andre.Formats;
+using SoulsFormats;
 using StudioCore.Editor;
 using System;
 using System.Collections.Generic;
@@ -50,8 +50,8 @@ public static class MassParamEdit
         }
     }
 
-    public static void AppendParamEditAction(this List<EditorAction> actions, Param.Row row,
-        (PseudoColumn, Param.Column) col, object newval)
+    public static void AppendParamEditAction(this List<EditorAction> actions, PARAM.Row row,
+        (PseudoColumn, PARAM.Column) col, object newval)
     {
         if (col.Item1 == PseudoColumn.ID)
         {
@@ -69,7 +69,7 @@ public static class MassParamEdit
         }
         else
         {
-            Param.Cell handle = row[col.Item2];
+            PARAM.Cell handle = row[col.Item2];
             if (!(handle.Value.Equals(newval)
                   || (handle.Value.GetType() == typeof(byte[])
                       && ParamUtils.ByteArrayEquals((byte[])handle.Value, (byte[])newval))))
@@ -97,15 +97,15 @@ public class MassParamEditRegex
     private Func<ParamEditorSelectionState, string[], bool> globalFunc;
 
     private string globalOperation;
-    private Func<int, Param, Func<int, Param.Row, Func<int, (PseudoColumn, Param.Column), string>>>[] paramArgFuncs;
+    private Func<int, PARAM, Func<int, PARAM.Row, Func<int, (PseudoColumn, PARAM.Column), string>>>[] paramArgFuncs;
     private string paramRowSelector;
 
     private string paramSelector;
-    private Func<(string, Param.Row), string[], (Param, Param.Row)> rowFunc;
+    private Func<(string, PARAM.Row), string[], (PARAM, PARAM.Row)> rowFunc;
     private string rowOperation;
 
 
-    private Func<int, Func<int, (PseudoColumn, Param.Column), string>[], string, Param.Row, List<EditorAction>,
+    private Func<int, Func<int, (PseudoColumn, PARAM.Column), string>[], string, PARAM.Row, List<EditorAction>,
         MassEditResult> rowOpOrCellStageFunc;
 
     private string rowSelector;
@@ -431,15 +431,15 @@ public class MassParamEditRegex
 
     private MassEditResult ExecParamRowStage(int currentLine, List<EditorAction> partialActions)
     {
-        Param activeParam = bank.Params[context.GetActiveParam()];
-        IEnumerable<Func<int, Param.Row, Func<int, (PseudoColumn, Param.Column), string>>> paramArgFunc =
+        PARAM activeParam = bank.Params[context.GetActiveParam()];
+        IEnumerable<Func<int, PARAM.Row, Func<int, (PseudoColumn, PARAM.Column), string>>> paramArgFunc =
             paramArgFuncs.Select((func, i) => func(0, activeParam)); // technically invalid for clipboard
         var rowEditCount = -1;
-        foreach ((MassEditRowSource source, Param.Row row) in ParamAndRowSearchEngine.parse.Search(context,
+        foreach ((MassEditRowSource source, PARAM.Row row) in ParamAndRowSearchEngine.parse.Search(context,
                      paramRowSelector, false, false))
         {
             rowEditCount++;
-            Func<int, (PseudoColumn, Param.Column), string>[] rowArgFunc =
+            Func<int, (PseudoColumn, PARAM.Column), string>[] rowArgFunc =
                 paramArgFunc.Select((rowFunc, i) => rowFunc(rowEditCount, row)).ToArray();
             var paramname = source == MassEditRowSource.Selection
                 ? context.GetActiveParam()
@@ -458,10 +458,10 @@ public class MassParamEditRegex
     {
         var paramEditCount = -1;
         var operationForPrint = rowOperation != null ? rowOperation : cellOperation;
-        foreach ((ParamBank b, Param p) in ParamSearchEngine.pse.Search(false, paramSelector, false, false))
+        foreach ((ParamBank b, PARAM p) in ParamSearchEngine.pse.Search(false, paramSelector, false, false))
         {
             paramEditCount++;
-            IEnumerable<Func<int, Param.Row, Func<int, (PseudoColumn, Param.Column), string>>> paramArgFunc =
+            IEnumerable<Func<int, PARAM.Row, Func<int, (PseudoColumn, PARAM.Column), string>>> paramArgFunc =
                 paramArgFuncs.Select((func, i) => func(paramEditCount, p));
             if (argc != paramArgFuncs.Length)
             {
@@ -480,14 +480,14 @@ public class MassParamEditRegex
     }
 
     private MassEditResult ExecRowStage(int currentLine,
-        IEnumerable<Func<int, Param.Row, Func<int, (PseudoColumn, Param.Column), string>>> paramArgFunc,
-        string paramname, ParamBank b, Param p, List<EditorAction> partialActions)
+        IEnumerable<Func<int, PARAM.Row, Func<int, (PseudoColumn, PARAM.Column), string>>> paramArgFunc,
+        string paramname, ParamBank b, PARAM p, List<EditorAction> partialActions)
     {
         var rowEditCount = -1;
-        foreach (Param.Row row in RowSearchEngine.rse.Search((b, p), rowSelector, false, false))
+        foreach (PARAM.Row row in RowSearchEngine.rse.Search((b, p), rowSelector, false, false))
         {
             rowEditCount++;
-            Func<int, (PseudoColumn, Param.Column), string>[] rowArgFunc =
+            Func<int, (PseudoColumn, PARAM.Column), string>[] rowArgFunc =
                 paramArgFunc.Select((rowFunc, i) => rowFunc(rowEditCount, row)).ToArray();
             MassEditResult res = rowOpOrCellStageFunc(currentLine, rowArgFunc, paramname, row, partialActions);
             if (res.Type != MassEditResultType.SUCCESS)
@@ -499,11 +499,11 @@ public class MassParamEditRegex
         return new MassEditResult(MassEditResultType.SUCCESS, "");
     }
 
-    private MassEditResult ExecRowOp(int currentLine, Func<int, (PseudoColumn, Param.Column), string>[] rowArgFunc, string paramname,
-        Param.Row row, List<EditorAction> partialActions)
+    private MassEditResult ExecRowOp(int currentLine, Func<int, (PseudoColumn, PARAM.Column), string>[] rowArgFunc, string paramname,
+        PARAM.Row row, List<EditorAction> partialActions)
     {
         var rowArgValues = rowArgFunc.Select((argV, i) => argV(-1, (PseudoColumn.None, null))).ToArray();
-        (Param? p2, Param.Row? rs) = rowFunc((paramname, row), rowArgValues);
+        (PARAM? p2, PARAM.Row? rs) = rowFunc((paramname, row), rowArgValues);
         if (p2 == null)
         {
             return new MassEditResult(MassEditResultType.OPERATIONERROR, $@"Could not perform operation {rowOperation} {String.Join(' ', rowArgValues)} on row (line {currentLine})");
@@ -511,17 +511,17 @@ public class MassParamEditRegex
 
         if (rs != null)
         {
-            partialActions.Add(new AddParamsAction(p2, "FromMassEdit", new List<Param.Row> { rs }, false, true));
+            partialActions.Add(new AddParamsAction(p2, "FromMassEdit", new List<PARAM.Row> { rs }, false, true));
         }
 
         return new MassEditResult(MassEditResultType.SUCCESS, "");
     }
 
-    private MassEditResult ExecCellStage(int currentLine, Func<int, (PseudoColumn, Param.Column), string>[] rowArgFunc,
-        string paramname, Param.Row row, List<EditorAction> partialActions)
+    private MassEditResult ExecCellStage(int currentLine, Func<int, (PseudoColumn, PARAM.Column), string>[] rowArgFunc,
+        string paramname, PARAM.Row row, List<EditorAction> partialActions)
     {
         var cellEditCount = -1;
-        foreach ((PseudoColumn, Param.Column) col in CellSearchEngine.cse.Search((paramname, row), cellSelector,
+        foreach ((PseudoColumn, PARAM.Column) col in CellSearchEngine.cse.Search((paramname, row), cellSelector,
                      false, false))
         {
             cellEditCount++;
@@ -536,8 +536,8 @@ public class MassParamEditRegex
         return new MassEditResult(MassEditResultType.SUCCESS, "");
     }
 
-    private MassEditResult ExecCellOp(int currentLine, string[] cellArgValues, string paramname, Param.Row row,
-        (PseudoColumn, Param.Column) col, List<EditorAction> partialActions)
+    private MassEditResult ExecCellOp(int currentLine, string[] cellArgValues, string paramname, PARAM.Row row,
+        (PseudoColumn, PARAM.Column) col, List<EditorAction> partialActions)
     {
         object res = null;
         string errHelper = null;
@@ -582,8 +582,8 @@ public class MassParamEditOther
 {
     public static AddParamsAction SortRows(ParamBank bank, string paramName)
     {
-        Param param = bank.Params[paramName];
-        List<Param.Row> newRows = new(param.Rows);
+        PARAM param = bank.Params[paramName];
+        List<PARAM.Row> newRows = new(param.Rows);
         newRows.Sort((a, b) => { return a.ID - b.ID; });
         return new AddParamsAction(param, paramName, newRows, true,
             true); //appending same params and allowing overwrite
@@ -662,7 +662,7 @@ public class MEGlobalOperation : MEOperation<ParamEditorSelectionState, bool>
     }
 }
 
-public class MERowOperation : MEOperation<(string, Param.Row), (Param, Param.Row)>
+public class MERowOperation : MEOperation<(string, PARAM.Row), (PARAM, PARAM.Row)>
 {
     public static MERowOperation rowOps = new();
 
@@ -673,7 +673,7 @@ public class MERowOperation : MEOperation<(string, Param.Row), (Param, Param.Row
             (paramAndRow, args) =>
             {
                 var paramKey = paramAndRow.Item1;
-                Param.Row row = paramAndRow.Item2;
+                PARAM.Row row = paramAndRow.Item2;
                 if (paramKey == null)
                 {
                     throw new Exception(@"Could not locate param");
@@ -684,7 +684,7 @@ public class MERowOperation : MEOperation<(string, Param.Row), (Param, Param.Row
                     throw new Exception($@"Could not locate param {paramKey}");
                 }
 
-                Param p = ParamBank.PrimaryBank.Params[paramKey];
+                PARAM p = ParamBank.PrimaryBank.Params[paramKey];
                 // Only supporting single param in clipboard
                 if (ParamBank.ClipboardParam != paramKey)
                 {
@@ -692,7 +692,7 @@ public class MERowOperation : MEOperation<(string, Param.Row), (Param, Param.Row
                     ParamBank.ClipboardRows.Clear();
                 }
 
-                ParamBank.ClipboardRows.Add(new Param.Row(row, p));
+                ParamBank.ClipboardRows.Add(new PARAM.Row(row));
                 return (p, null);
             }, null));
         operations.Add("copyN", (new[] { "count" },
@@ -700,7 +700,7 @@ public class MERowOperation : MEOperation<(string, Param.Row), (Param, Param.Row
             (paramAndRow, args) =>
             {
                 var paramKey = paramAndRow.Item1;
-                Param.Row row = paramAndRow.Item2;
+                PARAM.Row row = paramAndRow.Item2;
                 if (paramKey == null)
                 {
                     throw new Exception(@"Could not locate param");
@@ -712,7 +712,7 @@ public class MERowOperation : MEOperation<(string, Param.Row), (Param, Param.Row
                 }
 
                 var count = uint.Parse(args[0]);
-                Param p = ParamBank.PrimaryBank.Params[paramKey];
+                PARAM p = ParamBank.PrimaryBank.Params[paramKey];
                 // Only supporting single param in clipboard
                 if (ParamBank.ClipboardParam != paramKey)
                 {
@@ -722,7 +722,7 @@ public class MERowOperation : MEOperation<(string, Param.Row), (Param, Param.Row
 
                 for (var i = 0; i < count; i++)
                 {
-                    ParamBank.ClipboardRows.Add(new Param.Row(row, p));
+                    ParamBank.ClipboardRows.Add(new PARAM.Row(row, p));
                 }
 
                 return (p, null);
@@ -732,7 +732,7 @@ public class MERowOperation : MEOperation<(string, Param.Row), (Param, Param.Row
             (paramAndRow, args) =>
             {
                 var paramKey = paramAndRow.Item1;
-                Param.Row row = paramAndRow.Item2;
+                PARAM.Row row = paramAndRow.Item2;
                 if (paramKey == null)
                 {
                     throw new Exception(@"Could not locate param");
@@ -743,8 +743,8 @@ public class MERowOperation : MEOperation<(string, Param.Row), (Param, Param.Row
                     throw new Exception($@"Could not locate param {paramKey}");
                 }
 
-                Param p = ParamBank.PrimaryBank.Params[paramKey];
-                return (p, new Param.Row(row, p));
+                PARAM p = ParamBank.PrimaryBank.Params[paramKey];
+                return (p, new PARAM.Row(row, p));
             }, null));
     }
 }
@@ -826,7 +826,7 @@ public class MEOperationArgument
     }
 
     private OperationArgumentGetter newGetter(string[] args, string wiki,
-        Func<string[], Func<int, Param, Func<int, Param.Row, Func<int, (PseudoColumn, Param.Column), string>>>>
+        Func<string[], Func<int, PARAM, Func<int, PARAM.Row, Func<int, (PseudoColumn, PARAM.Column), string>>>>
             func, Func<bool> shouldShow = null)
     {
         return new OperationArgumentGetter(args, wiki, func, shouldShow);
@@ -845,7 +845,7 @@ public class MEOperationArgument
             "Gives the value of the given cell/field for the currently selected row and param", field =>
                 (i, param) =>
                 {
-                    (PseudoColumn, Param.Column) col = param.GetCol(field[0]);
+                    (PseudoColumn, PARAM.Column) col = param.GetCol(field[0]);
                     if (!col.IsColumnValid())
                     {
                         throw new Exception($@"Could not locate field {field[0]}");
@@ -870,10 +870,10 @@ public class MEOperationArgument
                         throw new Exception($@"Could not locate vanilla param for {param.ParamType}");
                     }
 
-                    Param vParam = bank.Params[paramName];
+                    PARAM vParam = bank.Params[paramName];
                     return (j, row) =>
                     {
-                        Param.Row vRow = vParam?[row.ID];
+                        PARAM.Row vRow = vParam?[row.ID];
                         if (vRow == null)
                         {
                             throw new Exception($@"Could not locate vanilla row {row.ID}");
@@ -909,10 +909,10 @@ public class MEOperationArgument
                         throw new Exception($@"Could not locate aux param for {param.ParamType}");
                     }
 
-                    Param vParam = bank.Params[paramName];
+                    PARAM vParam = bank.Params[paramName];
                     return (j, row) =>
                     {
-                        Param.Row vRow = vParam?[row.ID];
+                        PARAM.Row vRow = vParam?[row.ID];
                         if (vRow == null)
                         {
                             throw new Exception($@"Could not locate aux row {row.ID}");
@@ -935,13 +935,13 @@ public class MEOperationArgument
             field => (i, param) =>
             {
                 var paramName = ParamBank.PrimaryBank.GetKeyForParam(param);
-                Param? vParam = ParamBank.VanillaBank.GetParamFromName(paramName);
+                PARAM? vParam = ParamBank.VanillaBank.GetParamFromName(paramName);
                 if (vParam == null)
                 {
                     throw new Exception($@"Could not locate vanilla param for {param.ParamType}");
                 }
 
-                (PseudoColumn, Param.Column) col = vParam.GetCol(field[0]);
+                (PseudoColumn, PARAM.Column) col = vParam.GetCol(field[0]);
                 if (!col.IsColumnValid())
                 {
                     throw new Exception($@"Could not locate field {field[0]}");
@@ -949,7 +949,7 @@ public class MEOperationArgument
 
                 return (j, row) =>
                 {
-                    Param.Row vRow = vParam?[row.ID];
+                    PARAM.Row vRow = vParam?[row.ID];
                     if (vRow == null)
                     {
                         throw new Exception($@"Could not locate vanilla row {row.ID}");
@@ -977,8 +977,8 @@ public class MEOperationArgument
                         throw new Exception($@"Could not locate aux param for {param.ParamType}");
                     }
 
-                    Param vParam = bank.Params[paramName];
-                    (PseudoColumn, Param.Column) col = vParam.GetCol(bankAndField[1]);
+                    PARAM vParam = bank.Params[paramName];
+                    (PseudoColumn, PARAM.Column) col = vParam.GetCol(bankAndField[1]);
                     if (!col.IsColumnValid())
                     {
                         throw new Exception($@"Could not locate field {bankAndField[1]}");
@@ -986,7 +986,7 @@ public class MEOperationArgument
 
                     return (j, row) =>
                     {
-                        Param.Row vRow = vParam?[row.ID];
+                        PARAM.Row vRow = vParam?[row.ID];
                         if (vRow == null)
                         {
                             throw new Exception($@"Could not locate aux row {row.ID}");
@@ -1000,11 +1000,11 @@ public class MEOperationArgument
         argumentGetters.Add("paramlookup", newGetter(new[] { "param name", "row id", "field name" },
             "Returns the specific value specified by the exact param, row and field.", address =>
             {
-                Param param = ParamBank.PrimaryBank.Params[address[0]];
+                PARAM param = ParamBank.PrimaryBank.Params[address[0]];
                 if (param == null)
                     throw new Exception($@"Could not find param {address[0]}");
                 var id = int.Parse(address[1]);
-                (PseudoColumn, Param.Column) field = param.GetCol(address[2]);
+                (PseudoColumn, PARAM.Column) field = param.GetCol(address[2]);
                 if (!field.IsColumnValid())
                     throw new Exception($@"Could not find field {address[2]} in param {address[0]}");
                 var row = param[id];
@@ -1017,7 +1017,7 @@ public class MEOperationArgument
             "Gives the mean value of the cells/fields found using the given selector, for the currently selected param",
             field => (i, param) =>
             {
-                (PseudoColumn, Param.Column) col = param.GetCol(field[0]);
+                (PseudoColumn, PARAM.Column) col = param.GetCol(field[0]);
                 if (!col.IsColumnValid())
                 {
                     throw new Exception($@"Could not locate field {field[0]}");
@@ -1029,7 +1029,7 @@ public class MEOperationArgument
                     throw new Exception($@"Cannot average field {field[0]}");
                 }
 
-                List<Param.Row>? rows =
+                List<PARAM.Row>? rows =
                     RowSearchEngine.rse.Search((ParamBank.PrimaryBank, param), field[1], false, false);
                 IEnumerable<object> vals = rows.Select((row, i) => row.Get(col));
                 var avg = vals.Average(val => Convert.ToDouble(val));
@@ -1039,13 +1039,13 @@ public class MEOperationArgument
             "Gives the median value of the cells/fields found using the given selector, for the currently selected param",
             field => (i, param) =>
             {
-                (PseudoColumn, Param.Column) col = param.GetCol(field[0]);
+                (PseudoColumn, PARAM.Column) col = param.GetCol(field[0]);
                 if (!col.IsColumnValid())
                 {
                     throw new Exception($@"Could not locate field {field[0]}");
                 }
 
-                List<Param.Row>? rows =
+                List<PARAM.Row>? rows =
                     RowSearchEngine.rse.Search((ParamBank.PrimaryBank, param), field[1], false, false);
                 IEnumerable<object> vals = rows.Select((row, i) => row.Get(col));
                 var avg = vals.OrderBy(val => Convert.ToDouble(val)).ElementAt(vals.Count() / 2);
@@ -1055,13 +1055,13 @@ public class MEOperationArgument
             "Gives the most common value of the cells/fields found using the given selector, for the currently selected param",
             field => (i, param) =>
             {
-                (PseudoColumn, Param.Column) col = param.GetCol(field[0]);
+                (PseudoColumn, PARAM.Column) col = param.GetCol(field[0]);
                 if (!col.IsColumnValid())
                 {
                     throw new Exception($@"Could not locate field {field[0]}");
                 }
 
-                List<Param.Row>? rows =
+                List<PARAM.Row>? rows =
                     RowSearchEngine.rse.Search((ParamBank.PrimaryBank, param), field[1], false, false);
                 var avg = ParamUtils.GetParamValueDistribution(rows, col).OrderByDescending(g => g.Item2)
                     .First().Item1;
@@ -1071,13 +1071,13 @@ public class MEOperationArgument
             "Gives the smallest value from the cells/fields found using the given param, row selector and field",
             field => (i, param) =>
             {
-                (PseudoColumn, Param.Column) col = param.GetCol(field[0]);
+                (PseudoColumn, PARAM.Column) col = param.GetCol(field[0]);
                 if (!col.IsColumnValid())
                 {
                     throw new Exception($@"Could not locate field {field[0]}");
                 }
 
-                List<Param.Row>? rows =
+                List<PARAM.Row>? rows =
                     RowSearchEngine.rse.Search((ParamBank.PrimaryBank, param), field[1], false, false);
                 var min = rows.Min(r => r[field[0]].Value.Value);
                 return (j, row) => (k, c) => min.ToParamEditorString();
@@ -1086,13 +1086,13 @@ public class MEOperationArgument
             "Gives the largest value from the cells/fields found using the given param, row selector and field",
             field => (i, param) =>
             {
-                (PseudoColumn, Param.Column) col = param.GetCol(field[0]);
+                (PseudoColumn, PARAM.Column) col = param.GetCol(field[0]);
                 if (!col.IsColumnValid())
                 {
                     throw new Exception($@"Could not locate field {field[0]}");
                 }
 
-                List<Param.Row>? rows =
+                List<PARAM.Row>? rows =
                     RowSearchEngine.rse.Search((ParamBank.PrimaryBank, param), field[1], false, false);
                 var max = rows.Max(r => r[field[0]].Value.Value);
                 return (j, row) => (k, c) => max.ToParamEditorString();
@@ -1138,8 +1138,8 @@ public class MEOperationArgument
             "Gives a random value from the cells/fields found using the given param, row selector and field, for each selected value",
             paramFieldRowSelector =>
             {
-                Param srcParam = ParamBank.PrimaryBank.Params[paramFieldRowSelector[0]];
-                List<Param.Row> srcRows = RowSearchEngine.rse.Search((ParamBank.PrimaryBank, srcParam),
+                PARAM srcParam = ParamBank.PrimaryBank.Params[paramFieldRowSelector[0]];
+                List<PARAM.Row> srcRows = RowSearchEngine.rse.Search((ParamBank.PrimaryBank, srcParam),
                     paramFieldRowSelector[2], false, false);
                 var values = srcRows.Select((r, i) => r[paramFieldRowSelector[1]].Value.Value).ToArray();
                 return (i, param) =>
@@ -1191,12 +1191,12 @@ public class MEOperationArgument
         return options;
     }
 
-    internal Func<int, Param, Func<int, Param.Row, Func<int, (PseudoColumn, Param.Column), string>>>[]
+    internal Func<int, PARAM, Func<int, PARAM.Row, Func<int, (PseudoColumn, PARAM.Column), string>>>[]
         getContextualArguments(int argumentCount, string opData)
     {
         var opArgs = opData == null ? new string[0] : opData.Split(':', argumentCount);
         var contextualArgs =
-            new Func<int, Param, Func<int, Param.Row, Func<int, (PseudoColumn, Param.Column), string>>>[opArgs
+            new Func<int, PARAM, Func<int, PARAM.Row, Func<int, (PseudoColumn, PARAM.Column), string>>>[opArgs
                 .Length];
         for (var i = 0; i < opArgs.Length; i++)
         {
@@ -1206,7 +1206,7 @@ public class MEOperationArgument
         return contextualArgs;
     }
 
-    internal Func<int, Param, Func<int, Param.Row, Func<int, (PseudoColumn, Param.Column), string>>>
+    internal Func<int, PARAM, Func<int, PARAM.Row, Func<int, (PseudoColumn, PARAM.Column), string>>>
         getContextualArgument(string opArg)
     {
         if (opArg.StartsWith('"') && opArg.EndsWith('"'))
@@ -1249,14 +1249,14 @@ internal class OperationArgumentGetter
 {
     public string[] args;
 
-    internal Func<string[], Func<int, Param, Func<int, Param.Row, Func<int, (PseudoColumn, Param.Column), string>>>>
+    internal Func<string[], Func<int, PARAM, Func<int, PARAM.Row, Func<int, (PseudoColumn, PARAM.Column), string>>>>
         func;
 
     internal Func<bool> shouldShow;
     public string wiki;
 
     internal OperationArgumentGetter(string[] args, string wiki,
-        Func<string[], Func<int, Param, Func<int, Param.Row, Func<int, (PseudoColumn, Param.Column), string>>>>
+        Func<string[], Func<int, PARAM, Func<int, PARAM.Row, Func<int, (PseudoColumn, PARAM.Column), string>>>>
             func, Func<bool> shouldShow)
     {
         this.args = args;

@@ -1,4 +1,4 @@
-﻿using Andre.Formats;
+﻿using SoulsFormats;
 using static Andre.Native.ImGuiBindings;
 using StudioCore.Editor;
 using System;
@@ -177,18 +177,18 @@ internal class AutoFillSearchEngine<A, B>
 internal class AutoFill
 {
     // Type hell. Can't omit the type.
-    private static readonly AutoFillSearchEngine<ParamEditorSelectionState, (MassEditRowSource, Param.Row)>
+    private static readonly AutoFillSearchEngine<ParamEditorSelectionState, (MassEditRowSource, PARAM.Row)>
         autoFillParse = new("parse", ParamAndRowSearchEngine.parse);
 
     private static readonly AutoFillSearchEngine<bool, string> autoFillVse = new("vse", VarSearchEngine.vse);
 
-    private static readonly AutoFillSearchEngine<bool, (ParamBank, Param)> autoFillPse =
+    private static readonly AutoFillSearchEngine<bool, (ParamBank, PARAM)> autoFillPse =
         new("pse", ParamSearchEngine.pse);
 
-    private static readonly AutoFillSearchEngine<(ParamBank, Param), Param.Row> autoFillRse =
+    private static readonly AutoFillSearchEngine<(ParamBank, PARAM), PARAM.Row> autoFillRse =
         new("rse", RowSearchEngine.rse);
 
-    private static readonly AutoFillSearchEngine<(string, Param.Row), (PseudoColumn, Param.Column)> autoFillCse =
+    private static readonly AutoFillSearchEngine<(string, PARAM.Row), (PseudoColumn, PARAM.Column)> autoFillCse =
         new("cse", CellSearchEngine.cse);
 
     private static string[] _autoFillArgsGop = Enumerable.Repeat("", MEGlobalOperation.globalOps.AvailableCommands(true).Sum((x) => x.Item2.Length)).ToArray();

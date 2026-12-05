@@ -1,4 +1,4 @@
-using Andre.Formats;
+using SoulsFormats;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -59,14 +59,14 @@ public static class ParamUtils
         return nval;
     }
 
-    public static bool RowMatches(this Param.Row row, Param.Row vrow)
+    public static bool RowMatches(this PARAM.Row row, PARAM.Row vrow)
     {
         if (row.Def.ParamType != vrow.Def.ParamType || row.Def.DataVersion != vrow.Def.DataVersion)
         {
             return false;
         }
 
-        return row.DataEquals(vrow);
+        return row.RowMatches(vrow);
     }
 
     public static bool ByteArrayEquals(byte[] v1, byte[] v2)
@@ -99,7 +99,7 @@ public static class ParamUtils
         return val.GetType() == typeof(byte[]) ? Dummy8Write((byte[])val) : val.ToString();
     }
 
-    public static object Get(this Param.Row row, (PseudoColumn, Param.Column) col)
+    public static object Get(this PARAM.Row row, (PseudoColumn, PARAM.Column) col)
     {
         if (col.Item1 == PseudoColumn.ID)
         {
@@ -114,15 +114,15 @@ public static class ParamUtils
         return row[col.Item2].Value;
     }
 
-    public static (PseudoColumn, Param.Column) GetCol(this Param param, string field)
+    public static (PseudoColumn, PARAM.Column) GetCol(this PARAM param, string field)
     {
         PseudoColumn pc = field.Equals("ID") ? PseudoColumn.ID :
             field.Equals("Name") ? PseudoColumn.Name : PseudoColumn.None;
-        Param.Column col = param?[field];
+        PARAM.Column col = param?[field];
         return (pc, col);
     }
 
-    public static (PseudoColumn, Param.Column) GetAs(this (PseudoColumn, Param.Column) col, Param newParam)
+    public static (PseudoColumn, PARAM.Column) GetAs(this (PseudoColumn, PARAM.Column) col, PARAM newParam)
     {
         return (col.Item1,
             col.Item2 == null || newParam == null
@@ -132,12 +132,12 @@ public static class ParamUtils
                     x.GetByteOffset() == col.Item2.GetByteOffset()));
     }
 
-    public static bool IsColumnValid(this (PseudoColumn, Param.Column) col)
+    public static bool IsColumnValid(this (PseudoColumn, PARAM.Column) col)
     {
         return col.Item1 != PseudoColumn.None || col.Item2 != null;
     }
 
-    public static Type GetColumnType(this (PseudoColumn, Param.Column) col)
+    public static Type GetColumnType(this (PseudoColumn, PARAM.Column) col)
     {
         if (col.Item1 == PseudoColumn.ID)
         {
@@ -152,7 +152,7 @@ public static class ParamUtils
         return col.Item2.ValueType;
     }
 
-    public static string GetColumnSfType(this (PseudoColumn, Param.Column) col)
+    public static string GetColumnSfType(this (PseudoColumn, PARAM.Column) col)
     {
         if (col.Item1 == PseudoColumn.ID)
         {
@@ -167,22 +167,22 @@ public static class ParamUtils
         return col.Item2.Def.InternalType;
     }
 
-    public static IEnumerable<(object, int)> GetParamValueDistribution(IEnumerable<Param.Row> rows,
-        (PseudoColumn, Param.Column) col)
+    public static IEnumerable<(object, int)> GetParamValueDistribution(IEnumerable<PARAM.Row> rows,
+        (PseudoColumn, PARAM.Column) col)
     {
         IEnumerable<object> vals = rows.Select((row, i) => row.Get(col));
         return vals.GroupBy(val => val).Select(g => (g.Key, g.Count()));
     }
 
-    public static (float[], int, float, float) getCalcCorrectedData(CalcCorrectDefinition ccd, Param.Row row)
+    public static (float[], int, float, float) getCalcCorrectedData(CalcCorrectDefinition ccd, PARAM.Row row)
     {
-        var stageMaxVal = ccd.stageMaxVal.Select((x, i) => (float)row[x].Value.Value).ToArray();
-        var stageMaxGrowVal = ccd.stageMaxGrowVal.Select((x, i) => (float)row[x].Value.Value).ToArray();
+        var stageMaxVal = ccd.stageMaxVal.Select((x, i) => (float)row[x].Value).ToArray();
+        var stageMaxGrowVal = ccd.stageMaxGrowVal.Select((x, i) => (float)row[x].Value).ToArray();
         float[] adjPoint_maxGrowVal = null;
 
         if (ccd.adjPoint_maxGrowVal != null)
         {
-            adjPoint_maxGrowVal = ccd.adjPoint_maxGrowVal.Select((x, i) => (float)row[x].Value.Value).ToArray();
+            adjPoint_maxGrowVal = ccd.adjPoint_maxGrowVal.Select((x, i) => (float)row[x].Value).ToArray();
         }
 
         var length = (int)(stageMaxVal[stageMaxVal.Length - 1] - stageMaxVal[0] + 1);
@@ -193,7 +193,7 @@ public static class ParamUtils
 
         if (ccd.fcsMaxdist != null)
         {
-            length = (int)(float)row[ccd.fcsMaxdist].Value.Value;
+            length = (int)(float)row[ccd.fcsMaxdist].Value;
         }
 
         var values = new float[length];
@@ -256,12 +256,12 @@ public static class ParamUtils
         return (values, (int)stageMaxVal[0], graphHeightFloor, graphHeightCeil);
     }
 
-    public static (float[], float) getSoulCostData(SoulCostDefinition scd, Param.Row row)
+    public static (float[], float) getSoulCostData(SoulCostDefinition scd, PARAM.Row row)
     {
-        var init_inclination_soul = (float)row[scd.init_inclination_soul].Value.Value;
-        var adjustment_value = (float)row[scd.adjustment_value].Value.Value;
-        var boundry_inclination_soul = (float)row[scd.boundry_inclination_soul].Value.Value;
-        var boundry_value = (float)row[scd.boundry_value].Value.Value;
+        var init_inclination_soul = (float)row[scd.init_inclination_soul].Value;
+        var adjustment_value = (float)row[scd.adjustment_value].Value;
+        var boundry_inclination_soul = (float)row[scd.boundry_inclination_soul].Value;
+        var boundry_value = (float)row[scd.boundry_value].Value;
 
         var values = new float[scd.max_level_for_game + 1];
         for (var level = 0; level < values.Length; level++)

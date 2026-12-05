@@ -1,5 +1,4 @@
-﻿using Andre.Formats;
-using static Andre.Native.ImGuiBindings;
+﻿using static Andre.Native.ImGuiBindings;
 using Microsoft.Extensions.Logging;
 using SoulsFormats;
 using StudioCore.ParamEditor;
@@ -29,7 +28,7 @@ public unsafe class EditorDecorations
         return UIHints.AddImGuiHintButton(id, ref hint, canEdit, true); //presently a hack, move code here
     }
 
-    public static void ParamRefText(List<ParamRef> paramRefs, Param.Row context)
+    public static void ParamRefText(List<ParamRef> paramRefs, PARAM.Row context)
     {
         if (paramRefs == null || paramRefs.Count == 0)
         {
@@ -43,8 +42,8 @@ public unsafe class EditorDecorations
         var first = true;
         foreach (ParamRef r in paramRefs)
         {
-            Param.Cell? c = context?[r.conditionField];
-            var inactiveRef = context != null && c != null && Convert.ToInt32(c.Value.Value) != r.conditionValue;
+            PARAM.Cell? c = context?[r.conditionField];
+            var inactiveRef = context != null && c != null && Convert.ToInt32(c.Value) != r.conditionValue;
             if (inactiveRef)
             {
                 inactiveRefs.Add(r.param);
@@ -89,7 +88,7 @@ public unsafe class EditorDecorations
         ImGui.PopStyleVar(1);
     }
 
-    public static void FmgRefText(List<FMGRef> fmgRef, Param.Row context)
+    public static void FmgRefText(List<FMGRef> fmgRef, PARAM.Row context)
     {
         if (fmgRef == null)
         {
@@ -105,9 +104,9 @@ public unsafe class EditorDecorations
             var first = true;
             foreach (FMGRef r in fmgRef)
             {
-                Param.Cell? c = context?[r.conditionField];
+                PARAM.Cell? c = context?[r.conditionField];
                 var inactiveRef = context != null && c != null &&
-                                  Convert.ToInt32(c.Value.Value) != r.conditionValue;
+                                  Convert.ToInt32(c.Value) != r.conditionValue;
                 if (inactiveRef)
                 {
                     inactiveRefs.Add(r.fmg);
@@ -153,7 +152,7 @@ public unsafe class EditorDecorations
         }
     }
 
-    public static void ParamRefsSelectables(ParamBank bank, List<ParamRef> paramRefs, Param.Row context,
+    public static void ParamRefsSelectables(ParamBank bank, List<ParamRef> paramRefs, PARAM.Row context,
         dynamic oldval)
     {
         if (paramRefs == null)
@@ -164,11 +163,11 @@ public unsafe class EditorDecorations
         // Add named row and context menu
         // Lists located params
         // May span lines
-        List<(string, Param.Row, string)> matches = resolveRefs(bank, paramRefs, context, oldval);
+        List<(string, PARAM.Row, string)> matches = resolveRefs(bank, paramRefs, context, oldval);
         var entryFound = matches.Count > 0;
         ImGui.PushStyleColorVec4(ImGuiCol.Text, new Vector4(1.0f, 0.5f, 0.5f, 1.0f));
         ImGui.BeginGroup();
-        foreach ((var param, Param.Row row, var adjName) in matches)
+        foreach ((var param, PARAM.Row row, var adjName) in matches)
         {
             ImGui.TextUnformatted(adjName);
         }
@@ -184,10 +183,10 @@ public unsafe class EditorDecorations
         ImGui.EndGroup();
     }
 
-    private static List<(string, Param.Row, string)> resolveRefs(ParamBank bank, List<ParamRef> paramRefs,
-        Param.Row context, dynamic oldval)
+    private static List<(string, PARAM.Row, string)> resolveRefs(ParamBank bank, List<ParamRef> paramRefs,
+        PARAM.Row context, dynamic oldval)
     {
-        List<(string, Param.Row, string)> rows = new();
+        List<(string, PARAM.Row, string)> rows = new();
         if (bank.Params == null)
         {
             return rows;
@@ -197,8 +196,8 @@ public unsafe class EditorDecorations
             (int)oldval; //make sure to explicitly cast from dynamic or C# complains. Object or Convert.ToInt32 fail.
         foreach (ParamRef rf in paramRefs)
         {
-            Param.Cell? c = context?[rf.conditionField];
-            var inactiveRef = context != null && c != null && Convert.ToInt32(c.Value.Value) != rf.conditionValue;
+            PARAM.Cell? c = context?[rf.conditionField];
+            var inactiveRef = context != null && c != null && Convert.ToInt32(c.Value) != rf.conditionValue;
             if (inactiveRef)
             {
                 continue;
@@ -215,14 +214,14 @@ public unsafe class EditorDecorations
                     hint += rf.offset > 0 ? "+" + rf.offset : rf.offset.ToString();
                 }
 
-                Param param = bank.Params[rt];
+                PARAM param = bank.Params[rt];
                 ParamMetaData meta = ParamMetaData.Get(bank.Params[rt].AppliedParamdef);
                 if (meta != null && meta.Row0Dummy && altval == 0)
                 {
                     continue;
                 }
 
-                Param.Row r = param[altval];
+                PARAM.Row r = param[altval];
                 if (r == null && altval > 0 && meta != null)
                 {
                     if (meta.FixedOffset != 0)
@@ -259,7 +258,7 @@ public unsafe class EditorDecorations
         return rows;
     }
 
-    private static List<(string, FMGEntryGroup)> resolveFMGRefs(List<FMGRef> fmgRefs, Param.Row context,
+    private static List<(string, FMGEntryGroup)> resolveFMGRefs(List<FMGRef> fmgRefs, PARAM.Row context,
         dynamic oldval)
     {
         if (!Locator.ActiveProject.FMGBank.IsLoaded)
@@ -269,15 +268,15 @@ public unsafe class EditorDecorations
 
         return fmgRefs.Where(rf =>
             {
-                Param.Cell? c = context?[rf.conditionField];
-                return context == null || c == null || Convert.ToInt32(c.Value.Value) == rf.conditionValue;
+                PARAM.Cell? c = context?[rf.conditionField];
+                return context == null || c == null || Convert.ToInt32(c.Value) == rf.conditionValue;
             }).Select(rf => Locator.ActiveProject.FMGBank.FmgInfoBank.FirstOrDefault(x => x.Name == rf.fmg))
             .Where(fmgi => fmgi != null)
             .Select(fmgi => (fmgi.Name, Locator.ActiveProject.FMGBank.GenerateEntryGroup((int)oldval, fmgi)))
             .ToList();
     }
 
-    public static void FmgRefSelectable(EditorScreen ownerScreen, List<FMGRef> fmgNames, Param.Row context,
+    public static void FmgRefSelectable(EditorScreen ownerScreen, List<FMGRef> fmgNames, PARAM.Row context,
         dynamic oldval)
     {
         List<string> textsToPrint = UICache.GetCached(ownerScreen, (int)oldval, "PARAM META FMGREF", () =>
@@ -350,12 +349,12 @@ public unsafe class EditorDecorations
     }
 
     public static void VirtualParamRefSelectables(ParamBank bank, string virtualRefName, object searchValue,
-        Param.Row context, string fieldName, List<ExtRef> ExtRefs, EditorScreen cacheOwner)
+        PARAM.Row context, string fieldName, List<ExtRef> ExtRefs, EditorScreen cacheOwner)
     {
         // Add Goto statements
         if (bank.Params != null)
         {
-            foreach (KeyValuePair<string, Param> param in bank.Params)
+            foreach (KeyValuePair<string, PARAM> param in bank.Params)
             {
                 foreach (PARAMDEF.Field f in param.Value.AppliedParamdef.Fields)
                 {
@@ -388,7 +387,7 @@ public unsafe class EditorDecorations
         }
     }
 
-    private static void ExtRefItem(Param.Row keyRow, string fieldKey, string menuText,
+    private static void ExtRefItem(PARAM.Row keyRow, string fieldKey, string menuText,
         List<string> matchedExtRefPath, string dir, EditorScreen cacheOwner)
     {
         var exist = UICache.GetCached(cacheOwner, keyRow, $"extRef{menuText}{fieldKey}",
@@ -439,14 +438,14 @@ public unsafe class EditorDecorations
     }
 
     public static void ParamRefEnumQuickLink(ParamBank bank, object oldval, List<ParamRef> RefTypes,
-        Param.Row context, List<FMGRef> fmgRefs, ParamEnum Enum)
+        PARAM.Row context, List<FMGRef> fmgRefs, ParamEnum Enum)
     {
         if (ImGui.IsItemClicked(ImGuiMouseButton.Left) &&
             (InputTracker.GetKey(Key.ControlLeft) || InputTracker.GetKey(Key.ControlRight)))
         {
             if (RefTypes != null)
             {
-                (string, Param.Row, string)? primaryRef =
+                (string, PARAM.Row, string)? primaryRef =
                     resolveRefs(bank, RefTypes, context, oldval)?.FirstOrDefault();
                 if (primaryRef?.Item2 != null)
                 {
@@ -475,7 +474,7 @@ public unsafe class EditorDecorations
     }
 
     public static bool ParamRefEnumContextMenuItems(ParamBank bank, object oldval, ref object newval,
-        List<ParamRef> RefTypes, Param.Row context, List<FMGRef> fmgRefs, ParamEnum Enum, ActionManager executor)
+        List<ParamRef> RefTypes, PARAM.Row context, List<FMGRef> fmgRefs, ParamEnum Enum, ActionManager executor)
     {
         var result = false;
         if (RefTypes != null)
@@ -496,7 +495,7 @@ public unsafe class EditorDecorations
         return result;
     }
 
-    public static bool PropertyRowRefsContextItems(ParamBank bank, List<ParamRef> reftypes, Param.Row context,
+    public static bool PropertyRowRefsContextItems(ParamBank bank, List<ParamRef> reftypes, PARAM.Row context,
         object oldval, ref object newval, ActionManager executor)
     {
         if (bank.Params == null)
@@ -505,9 +504,9 @@ public unsafe class EditorDecorations
         }
 
         // Add Goto statements
-        List<(string, Param.Row, string)> refs = resolveRefs(bank, reftypes, context, oldval);
+        List<(string, PARAM.Row, string)> refs = resolveRefs(bank, reftypes, context, oldval);
         var ctrlDown = InputTracker.GetKey(Key.ControlLeft) || InputTracker.GetKey(Key.ControlRight);
-        foreach ((string, Param.Row, string) rf in refs)
+        foreach ((string, PARAM.Row, string) rf in refs)
         {
             if (ImGui.Selectable($@"Go to {rf.Item3}"))
             {
@@ -555,9 +554,9 @@ public unsafe class EditorDecorations
 
                 ParamMetaData meta = ParamMetaData.Get(bank.Params[rt].AppliedParamdef);
                 var maxResultsPerRefType = 15 / reftypes.Count;
-                List<Param.Row> rows = RowSearchEngine.rse.Search((bank, bank.Params[rt]),
+                List<PARAM.Row> rows = RowSearchEngine.rse.Search((bank, bank.Params[rt]),
                     _refContextCurrentAutoComplete, true, true);
-                foreach (Param.Row r in rows)
+                foreach (PARAM.Row r in rows)
                 {
                     if (maxResultsPerRefType <= 0)
                     {
@@ -595,7 +594,7 @@ public unsafe class EditorDecorations
         return false;
     }
 
-    public static void PropertyRowFMGRefsContextItems(List<FMGRef> reftypes, Param.Row context, dynamic oldval,
+    public static void PropertyRowFMGRefsContextItems(List<FMGRef> reftypes, PARAM.Row context, dynamic oldval,
         ActionManager executor)
     {
         // Add Goto statements
@@ -677,10 +676,10 @@ public unsafe class EditorDecorations
                     {
                         if (ImGui.BeginMenu($@"in {fieldName}"))
                         {
-                            List<Param.Row> rows = UICache.GetCached(screen, (bank, currentParam, currentID, paramitems.Key, fieldName),
+                            List<PARAM.Row> rows = UICache.GetCached(screen, (bank, currentParam, currentID, paramitems.Key, fieldName),
                                 () => ParamRefReverseLookupRowItems(bank, paramitems.Key, fieldName, currentID,
                                     pref));
-                            foreach (Param.Row row in rows)
+                            foreach (PARAM.Row row in rows)
                             {
                                 var nameToPrint = string.IsNullOrEmpty(row.Name) ? "Unnamed Row" : row.Name;
                                 if (ImGui.Selectable($@"{row.ID} {nameToPrint}"))
@@ -711,7 +710,7 @@ public unsafe class EditorDecorations
         }
     }
 
-    public static void DrawCalcCorrectGraph(EditorScreen screen, ParamMetaData meta, Param.Row row)
+    public static void DrawCalcCorrectGraph(EditorScreen screen, ParamMetaData meta, PARAM.Row row)
     {
         if (ImGui.BeginChild("graph", new Vector2(-1, -1), ImGuiChildFlags.AlwaysUseWindowPadding))
         {
@@ -751,7 +750,7 @@ public unsafe class EditorDecorations
         string currentParam)
     {
         Dictionary<string, List<(string, ParamRef)>> items = new();
-        foreach (KeyValuePair<string, Param> param in bank.Params)
+        foreach (KeyValuePair<string, PARAM> param in bank.Params)
         {
             List<(string, ParamRef)> paramitems = new();
             //get field
@@ -784,7 +783,7 @@ public unsafe class EditorDecorations
         return items;
     }
 
-    private static List<Param.Row> ParamRefReverseLookupRowItems(ParamBank bank, string paramName, string fieldName,
+    private static List<PARAM.Row> ParamRefReverseLookupRowItems(ParamBank bank, string paramName, string fieldName,
         int currentID, ParamRef pref)
     {
         var searchTerm = pref.conditionField != null

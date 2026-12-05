@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net9.0-windows</TargetFramework>
     <Authors>Katalash</Authors>
     <Version>1.11.1</Version>
     <ApplicationIcon>icon.ico</ApplicationIcon>
